@@ -1,0 +1,12 @@
+{
+  "name": "margin-call",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Single-player economic/financial warfare simulation (Wall Street Raider x Capitalism Lab)",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "test": "npm run test -w @margin-call/engine",
+    "typecheck": "npm run typecheck -w @margin-call/engine",
+    "sim": "npm run sim -w @margin-call/engine --"
+  }
+}

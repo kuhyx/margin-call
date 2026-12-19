@@ -1,0 +1,64 @@
+lang: en
+names:
+  GUI: "The GUI shows the game on screen, and you play it with the mouse."
+  LOB: "The LOB holds the bids and asks for one stock or bond."
+  Vitest: "Vitest runs the tests."
+  TypeScript: "TypeScript adds types to the code of the web."
+  React: "React draws the screens of a web app."
+  Vite: "Vite builds the web app and serves it while you work."
+  CDS: "A CDS pays you when a firm fails to pay its debt."
+  MBS: "An MBS is a bond that a pool of home loans backs."
+  ETF: "An ETF is a fund that trades like a stock."
+  Taylor: "The Taylor rule sets the base rate from the price trend and the slack."
+terms:
+  engine:
+    means: "The engine runs the whole world of the game, tick by tick."
+  margin:
+    means: "Margin lets you buy stock with cash that the broker lends you."
+  scenario:
+    forms: [scenario, scenarios]
+    means: "A scenario sets up a world and the shocks that hit it."
+  crisis:
+    forms: [crisis, crises]
+    means: "A crisis is a crash that the game plays out from a real year."
+  order:
+    forms: [order, orders]
+    means: "An order asks to buy or sell at a price."
+  market:
+    forms: [market, markets]
+    means: "A market is where bids and asks meet and turn to trades."
+  seed:
+    forms: [seed, seeds]
+    means: "The seed picks the dice rolls, so the same seed gives the same game."
+  account:
+    forms: [account, accounts]
+    means: "An account holds the cash and the stock of one owner."
+  option:
+    forms: [option, options]
+    means: "An option gives you the right to buy or sell a stock at a set price."
+  future:
+    forms: [future, futures]
+    means: "A future binds you to take or give oil on a set day at a set price."
+  peg:
+    forms: [peg, pegs]
+    means: "A peg ties the cash of one land to the cash of a new land."
+  dealer:
+    forms: [dealer, dealers]
+    means: "The dealer sells options and hedges them with stock."
+  tender:
+    means: "A tender bid asks all who hold a stock to sell it to you at one price."
+  merge:
+    forms: [merge, merges, merger]
+    means: "Two firms merge when one firm takes in the whole of the next."
+  gamma:
+    means: "Gamma shows how fast the hedge of an option grows as the price moves."
+  holding:
+    means: "A holding firm owns stakes in more firms and runs no trade of its own."
+  hedge:
+    forms: [hedge, hedges]
+    means: "A hedge is a trade that cuts the risk of a bet you hold."
+  hash:
+    forms: [hash, hashes]
+    means: "A hash turns the whole saved world to one short code."
+  macro:
+    means: "The macro model moves growth, the price trend, and jobs."
