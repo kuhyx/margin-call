@@ -52,7 +52,9 @@ class _MarketsTabState extends State<MarketsTab> {
                       widget.onSelect(i.id);
                     },
                     label: Text(
-                      '${i.symbol} ${px(i.price)}',
+                      i.settledAt != null
+                          ? '${i.symbol} expired'
+                          : '${i.symbol} ${px(i.price)}',
                       style: TextStyle(color: signColor(context, i.change)),
                     ),
                   ),
@@ -62,6 +64,20 @@ class _MarketsTabState extends State<MarketsTab> {
         ),
         if (inst == null)
           const Hint('No listed instruments.')
+        else if (inst.settledAt != null)
+          Panel(
+            children: [
+              Text(
+                '${inst.symbol} · ${inst.name}',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              Hint(
+                'Expired. Settled at ${px(inst.settledAt!)}; it no longer '
+                'trades. Trade the next contract instead.',
+              ),
+              PriceChart(candles: s.candles),
+            ],
+          )
         else ...[
           Panel(
             children: [

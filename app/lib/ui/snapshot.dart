@@ -16,6 +16,7 @@ class InstrumentRow {
     required this.held,
     this.maxBuy = 0,
     this.maxSell = 0,
+    this.settledAt,
   });
   final String id;
   final String symbol;
@@ -28,6 +29,9 @@ class InstrumentRow {
   /// Most units the risk check lets the player buy / sell right now.
   final double maxBuy;
   final double maxSell;
+
+  /// An expired future's final settlement price (null while it trades).
+  final double? settledAt;
 }
 
 class PlayerRow {
@@ -212,6 +216,9 @@ Snapshot makeSnapshot(WorldState w, String? selected) {
   final instruments = [
     for (final i in w.instruments.values)
       if (i.listed && !i.delisted) _row(w, acct, i),
+    // Expired futures stay in view (settled price), not vanish.
+    for (final i in w.instruments.values)
+      if (i is FutureInstrument && i.settled) _expired(i),
   ];
   final sel = selected != null && w.instruments.containsKey(selected)
       ? selected
@@ -310,6 +317,17 @@ InstrumentRow _row(WorldState w, Account acct, Instrument i) {
     maxSell: maxOrderQty(w, acct, i.id, 'SELL'),
   );
 }
+
+InstrumentRow _expired(FutureInstrument i) => InstrumentRow(
+  id: i.id,
+  symbol: i.symbol,
+  name: i.name,
+  kind: i.kind,
+  price: i.finalSettlementPrice ?? 0,
+  change: 0,
+  held: 0,
+  settledAt: i.finalSettlementPrice ?? 0,
+);
 
 PositionRow _position(WorldState w, String id, Position p) {
   final inst = w.instruments[id];
