@@ -1,0 +1,181 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:margin_call/engine/engine.dart';
+import 'package:margin_call/ui/app.dart';
+import 'package:margin_call/ui/controller.dart';
+import 'package:margin_call/ui/saves.dart';
+import 'package:margin_call/ui/screens/game_screen.dart';
+import 'package:margin_call/ui/theme.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers.dart';
+
+Future<SaveStore> store([Map<String, Object> init = const {}]) async {
+  SharedPreferences.setMockInitialValues(init);
+  return SaveStore(
+    await SharedPreferences.getInstance(),
+    () => DateTime.utc(2026, 12, 19, 20, 31),
+  );
+}
+
+Future<void> startApp(WidgetTester t, SaveStore s) async {
+  tallView(t);
+  await t.pumpWidget(MarginCallApp(store: s));
+}
+
+Future<void> openGame(WidgetTester t, String id) async {
+  await t.tap(find.byKey(ValueKey('scenario-$id')));
+  await t.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('picker lists scenarios; pick one; back to menu', (t) async {
+    await startApp(t, await store());
+    expect(find.text('Margin Call'), findsOneWidget);
+    expect(find.text('Continue a saved game'), findsNothing);
+    for (final s in scenarios) {
+      expect(find.text(s.name), findsOneWidget);
+    }
+    await openGame(t, 'crash-1929');
+    expect(find.byType(GameScreen), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    await t.tap(find.byTooltip('Menu'));
+    await t.pumpAndSettle();
+    expect(find.text('Margin Call'), findsOneWidget);
+  });
+
+  testWidgets('tabs, stepping, speeds, play/pause, command snacks', (t) async {
+    await startApp(t, await store());
+    await openGame(t, 'crash-1929');
+    for (final (label, expected) in [
+      ('Portfolio', 'Positions'),
+      ('Corporate', 'Incorporate a company'),
+      ('Options', 'No options dealer in this scenario.'),
+      ('Macro', 'News wire'),
+      ('Markets', 'Order ticket'),
+    ]) {
+      await t.tap(find.text(label).last);
+      await t.pumpAndSettle();
+      expect(find.text(expected), findsOneWidget, reason: label);
+    }
+    await t.tap(find.text('+1h'));
+    await t.pump();
+    await t.tap(find.text('+1d'));
+    await t.pump();
+    await t.tap(find.text('8×'));
+    await t.pump();
+    await t.tap(find.text('Play'));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('Pause'), findsOneWidget);
+    expect(pressedOf(t, '+1h'), isNull);
+    await t.tap(find.text('Pause'));
+    await t.pump();
+    expect(find.text('Play'), findsOneWidget);
+    // A good order and a rejected one.
+    await t.tap(find.text('Buy').first);
+    await t.pump();
+    expect(find.textContaining(': done'), findsOneWidget);
+    await t.tap(find.text('Corporate').last);
+    await t.pumpAndSettle();
+    await typeInto(t, 'Initial capital', '1e15');
+    await t.tap(find.text('Incorporate'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Incorporate RAID failed:'), findsOneWidget);
+    // Picking another market from the watch list.
+    await t.tap(find.text('Markets').last);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('watch-EQ:USS')));
+    await t.pumpAndSettle();
+    expect(find.textContaining('USS · '), findsOneWidget);
+    // Menu while playing pauses.
+    await t.tap(find.text('Play'));
+    await t.pump();
+    await t.tap(find.byTooltip('Menu'));
+    await t.pumpAndSettle();
+    expect(find.text('Margin Call'), findsOneWidget);
+  });
+
+  testWidgets('save, overwrite, delete, continue a save', (t) async {
+    final s = await store();
+    await startApp(t, s);
+    await openGame(t, 'negative-oil-2020');
+    await t.tap(find.text('+1d'));
+    await t.pump();
+    await t.tap(find.byTooltip('Save / Load'));
+    await t.pumpAndSettle();
+    expect(find.text('No saves yet.'), findsOneWidget);
+    await t.enterText(find.byKey(const ValueKey('slot-name')), '  ');
+    await t.pump();
+    expect(pressedOf(t, 'Save here'), isNull);
+    await t.enterText(find.byKey(const ValueKey('slot-name')), 'mine');
+    await t.pump();
+    await t.tap(find.text('Save here'));
+    await t.pumpAndSettle();
+    expect(find.text('Saved to "mine"'), findsOneWidget);
+    expect(find.byKey(const ValueKey('slot-mine')), findsOneWidget);
+    expect(find.textContaining('2026-12-19 20:31:00 · '), findsOneWidget);
+    await t.enterText(find.byKey(const ValueKey('slot-name')), 'b');
+    await t.pump();
+    await t.tap(find.text('Save here'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Overwrite…').first);
+    await t.pump();
+    await t.tap(find.byTooltip('Delete').last);
+    await t.pumpAndSettle();
+    expect(s.list(), hasLength(1));
+    final kept = s.list().single.slot;
+    await t.tap(find.text('Load'));
+    await t.pumpAndSettle();
+    expect(find.byType(GameScreen), findsOneWidget);
+    expect(find.text('Save / Load'), findsNothing);
+    // Back to the picker: the save is listed and continues.
+    await t.tap(find.byTooltip('Menu'));
+    await t.pumpAndSettle();
+    expect(find.text('Continue a saved game'), findsOneWidget);
+    expect(find.text('2026-12-19 20:31'), findsOneWidget);
+    await t.tap(find.byKey(ValueKey('continue-$kept')));
+    await t.pumpAndSettle();
+    expect(find.byType(GameScreen), findsOneWidget);
+  });
+
+  testWidgets('empty and corrupt saves toast on the picker', (t) async {
+    final s = await store({
+      'margin-call:save:bad': '{',
+      'margin-call:save:bad:meta': 'x',
+      'margin-call:save:gone': '{',
+    });
+    await startApp(t, s);
+    await t.tap(find.byKey(const ValueKey('continue-bad')));
+    await t.pump();
+    expect(find.textContaining('Cannot load "bad"'), findsOneWidget);
+    await s.remove('gone'); // deleted elsewhere after the list was drawn
+    await t.tap(find.byKey(const ValueKey('continue-gone')));
+    await t.pump();
+    expect(find.text('Slot "gone" is empty'), findsOneWidget);
+  });
+
+  testWidgets('end of scenario: banner, controls off, menu', (t) async {
+    final sim = SimController()..loadScenario('negative-oil-2020');
+    final w = sim.world!;
+    w.tick = w.durationTicks;
+    w.accounts[w.entities[w.playerEntityId]!.accountId]!
+      ..status = 'LIQUIDATING'
+      ..cash = -10;
+    sim.advance(0);
+    var exits = 0;
+    tallView(t);
+    await t.pumpWidget(
+      MaterialApp(
+        theme: buildLightTheme(),
+        home: GameScreen(sim: sim, onSaves: () {}, onExit: () => exits++),
+      ),
+    );
+    expect(find.textContaining('Scenario over.'), findsOneWidget);
+    expect(find.text('LIQUIDATING'), findsOneWidget);
+    expect(pressedOf(t, 'Play'), isNull);
+    expect(pressedOf(t, '+1d'), isNull);
+    await t.tap(find.text('Menu'));
+    expect(exits, 1);
+    sim.dispose();
+  });
+}

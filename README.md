@@ -36,6 +36,9 @@ The GUI needs no shell at all.
 | `npm run typecheck` | It checks the types of the engine and the GUI |
 | `npm run sim -- crash-1929` | It runs the 1929 crash and prints each goal |
 | `npm run sim -- gamma-squeeze-2021 400 42` | It runs the 2021 squeeze for 400 ticks with seed 42 |
+| `cd app && flutter run` | It runs the phone app (Flutter) on a device or an emulator |
+| `cd app && flutter build apk` | It builds the Android app in `app/build/app/outputs/flutter-apk/` |
+| `cd app && flutter test --coverage` | It tests the Dart engine (bit-exact against the TS traces) and the phone screens; `python3 tool/coverage_report.py` lists any line not run (it is at 100%) |
 
 ## The GUI plays the game
 
@@ -230,6 +233,10 @@ packages/
       protocol.ts         the notes that pass from screen to worker
       saves.ts            save slots in the browser store
     test/                 the Vitest tests
+app/                      the phone app (Flutter): the same game in Dart
+  lib/engine/             a line-by-line port of packages/engine/src
+  lib/ui/                 the phone screens: picker, game, five tabs, saves
+  test/                   engine, trace and widget tests (100% line coverage)
 ```
 
 ## The GUI calls the engine like this

@@ -125,7 +125,8 @@ void _liquidate(
     return c != 0 ? c : jsLocaleCompare(a.id, b.id);
   });
   // Long options are sold back to the dealer first (cheapest de-risking).
-  for (final op in acct.options.values) {
+  // Snapshot: a full close removes the entry from acct.options.
+  for (final op in acct.options.values.toList()) {
     if (op.qty > 0) tradeOption(w, acct.id, op.seriesId, 'SELL', op.qty);
   }
   for (final e in exposures) {

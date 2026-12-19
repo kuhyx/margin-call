@@ -26,7 +26,10 @@ double bankCapitalRatio(WorldState w, Company c) {
 
 double _otherDebt(WorldState w, Company c) {
   final bank = c.bank;
+  // coverage:ignore-start
+  // Unreachable: only called from bankCapitalRatio, which checks bank first.
   if (bank == null) return companyDebt(w, c);
+  // coverage:ignore-end
   return companyDebt(w, c) - bank.deposits - bank.wholesaleFunding;
 }
 
