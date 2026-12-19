@@ -1,4 +1,4 @@
-package com.kuhyx.margin_call
+package com.kuhy.margin_call
 
 import io.flutter.embedding.android.FlutterActivity
 
