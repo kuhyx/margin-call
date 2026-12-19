@@ -42,6 +42,11 @@ void main() {
     await t.tap(find.byTooltip('Menu'));
     await t.pumpAndSettle();
     expect(find.text('Margin Call'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('free-UK')));
+    await t.pumpAndSettle();
+    expect(find.text('Free play · United Kingdom'), findsOneWidget);
+    await t.tap(find.byTooltip('Menu'));
+    await t.pumpAndSettle();
   });
 
   testWidgets('tabs, stepping, speeds, play/pause, command snacks', (t) async {
@@ -62,15 +67,19 @@ void main() {
     await t.pump();
     await t.tap(find.text('+1d'));
     await t.pump();
-    await t.tap(find.text('8×'));
-    await t.pump();
-    await t.tap(find.text('Play'));
+    expect(find.text('2×'), findsOneWidget);
+    for (final label in ['4×', '8×', '1×', '2×']) {
+      await t.tap(find.byKey(const ValueKey('speed')));
+      await t.pump();
+      expect(find.text(label), findsOneWidget);
+    }
+    await t.tap(find.byTooltip('Play'));
     await t.pump(const Duration(milliseconds: 300));
-    expect(find.text('Pause'), findsOneWidget);
+    expect(find.byTooltip('Pause'), findsOneWidget);
     expect(pressedOf(t, '+1h'), isNull);
-    await t.tap(find.text('Pause'));
+    await t.tap(find.byTooltip('Pause'));
     await t.pump();
-    expect(find.text('Play'), findsOneWidget);
+    expect(find.byTooltip('Play'), findsOneWidget);
     // A good order and a rejected one.
     await t.tap(find.text('Buy').first);
     await t.pump();
@@ -88,7 +97,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.textContaining('USS · '), findsOneWidget);
     // Menu while playing pauses.
-    await t.tap(find.text('Play'));
+    await t.tap(find.byTooltip('Play'));
     await t.pump();
     await t.tap(find.byTooltip('Menu'));
     await t.pumpAndSettle();
@@ -172,10 +181,18 @@ void main() {
     );
     expect(find.textContaining('Scenario over.'), findsOneWidget);
     expect(find.text('LIQUIDATING'), findsOneWidget);
-    expect(pressedOf(t, 'Play'), isNull);
+    expect(
+      t.widget<IconButton>(find.byKey(const ValueKey('play'))).onPressed,
+      isNull,
+    );
     expect(pressedOf(t, '+1d'), isNull);
     await t.tap(find.text('Menu'));
     expect(exits, 1);
+    sim
+      ..loadScenario('free-US')
+      ..advance(sim.world!.durationTicks);
+    await t.pump();
+    expect(find.textContaining('Game over. Net worth'), findsOneWidget);
     sim.dispose();
   });
 }

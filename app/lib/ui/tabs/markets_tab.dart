@@ -28,109 +28,146 @@ class MarketsTab extends StatefulWidget {
 
 class _MarketsTabState extends State<MarketsTab> {
   double? _picked;
+  String _view = 'trade';
+
+  Widget _chips(Snapshot s) => SizedBox(
+    height: 48,
+    child: Row(
+      children: [
+        for (final i in s.instruments)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.xs),
+              child: ChoiceChip(
+                key: ValueKey('watch-${i.id}'),
+                showCheckmark: false,
+                visualDensity: VisualDensity.compact,
+                selected: i.id == s.selected,
+                onSelected: (_) {
+                  _picked = null;
+                  widget.onSelect(i.id);
+                },
+                label: FittedBox(
+                  child: Text(
+                    i.settledAt != null
+                        ? '${i.symbol} expired'
+                        : '${i.symbol} ${px(i.price)}',
+                    style: TextStyle(color: signColor(context, i.change)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  Widget _header(InstrumentRow inst) {
+    final t = Theme.of(context).textTheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Expanded(
+          child: Text(
+            '${inst.symbol} · ${inst.name}',
+            overflow: TextOverflow.ellipsis,
+            style: t.titleMedium,
+          ),
+        ),
+        Text(px(inst.price), style: t.titleLarge),
+        const SizedBox(width: AppSpacing.xs),
+        Text(
+          pct(inst.change),
+          style: TextStyle(color: signColor(context, inst.change)),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = widget.s;
     final inst = s.selectedRow;
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      children: [
-        SizedBox(
-          height: 56,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              for (final i in s.instruments)
-                Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.sm),
-                  child: ChoiceChip(
-                    key: ValueKey('watch-${i.id}'),
-                    selected: i.id == s.selected,
-                    onSelected: (_) {
-                      _picked = null;
-                      widget.onSelect(i.id);
-                    },
-                    label: Text(
-                      i.settledAt != null
-                          ? '${i.symbol} expired'
-                          : '${i.symbol} ${px(i.price)}',
-                      style: TextStyle(color: signColor(context, i.change)),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+    final Widget main;
+    if (inst == null) {
+      main = const Hint('No listed instruments.');
+    } else if (inst.settledAt != null) {
+      main = Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              '${inst.symbol} · ${inst.name}',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            Hint(
+              'Expired. Settled at ${px(inst.settledAt!)}; it no longer '
+              'trades. Trade the next contract instead.',
+            ),
+            Expanded(child: PriceChart(candles: s.candles, height: null)),
+          ],
         ),
-        if (inst == null)
-          const Hint('No listed instruments.')
-        else if (inst.settledAt != null)
-          Panel(
-            children: [
-              Text(
-                '${inst.symbol} · ${inst.name}',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              Hint(
-                'Expired. Settled at ${px(inst.settledAt!)}; it no longer '
-                'trades. Trade the next contract instead.',
-              ),
-              PriceChart(candles: s.candles),
-            ],
-          )
-        else ...[
-          Panel(
-            children: [
-              Text(
-                '${inst.symbol} · ${inst.name}',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    px(inst.price),
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    '${pct(inst.change)} today',
-                    style: TextStyle(color: signColor(context, inst.change)),
-                  ),
-                ],
-              ),
-              Hint(
-                '${inst.kind}'
-                '${inst.held != 0 ? ' · you hold ${qty(inst.held)}' : ''}',
-              ),
-              PriceChart(candles: s.candles),
-            ],
-          ),
-          Panel(
-            children: [
-              const Text('Order ticket'),
+      );
+    } else {
+      main = Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _header(inst),
+            Hint(
+              '${pct(inst.change)} today · ${inst.kind}'
+              '${inst.held != 0 ? ' · you hold ${qty(inst.held)}' : ''}',
+            ),
+            SegmentedButton<String>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: 'trade', label: Text('Trade')),
+                ButtonSegment(value: 'book', label: Text('Order book')),
+              ],
+              selected: {_view},
+              onSelectionChanged: (v) => setState(() => _view = v.first),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            if (_view == 'trade') ...[
+              Expanded(child: PriceChart(candles: s.candles, height: null)),
               const SizedBox(height: AppSpacing.sm),
+              const Text('Order ticket'),
               OrderTicket(
                 key: ValueKey('ticket-${inst.id}'),
                 inst: inst,
                 run: widget.run,
                 pickedPrice: _picked,
               ),
-            ],
-          ),
-          Panel(
-            children: [
-              const Text('Order book (L2) · tap a level to use its price'),
-              const SizedBox(height: AppSpacing.sm),
+            ] else ...[
+              const Hint('Tap a level to trade at its price.'),
               DepthLadder(
                 depth: s.depth,
-                onPrice: (p) => setState(() => _picked = p),
+                levels: 6,
+                onPrice: (p) => setState(() {
+                  _picked = p;
+                  _view = 'trade';
+                }),
               ),
             ],
-          ),
-        ],
-      ],
+          ],
+        ),
+      );
+    }
+    return MinFit(
+      minHeight: 520,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          AppSpacing.sm,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [_chips(s), main],
+        ),
+      ),
     );
   }
 }

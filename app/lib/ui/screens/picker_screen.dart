@@ -2,6 +2,7 @@
 library;
 
 import 'package:margin_call/engine/engine.dart';
+import 'package:margin_call/ui/free_play.dart';
 import 'package:margin_call/ui/saves.dart';
 import 'package:margin_call/ui/theme.dart';
 import 'package:margin_call/ui/widgets/common.dart';
@@ -21,57 +22,79 @@ class PickerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final primary = Theme.of(context).colorScheme.primary;
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
+        child: FitBox(
           children: [
-            Text('Margin Call', style: t.headlineLarge),
+            Text('Margin Call', style: t.headlineMedium),
             const Hint('Pick a crisis. Trade through it, or cause it.'),
             if (saves.isNotEmpty) ...[
               const SectionTitle('Continue a saved game'),
-              for (final s in saves)
-                ListTile(
-                  key: ValueKey('continue-${s.slot}'),
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.restore),
-                  title: Text(s.slot),
-                  subtitle: Text(_when(s.savedAt)),
-                  onTap: () => onLoad(s.slot),
-                ),
+              PagedList(
+                count: saves.length,
+                rowHeight: 48,
+                maxRows: 2,
+                builder: (context, i) {
+                  final s = saves[i];
+                  return ListTile(
+                    key: ValueKey('continue-${s.slot}'),
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    leading: const Icon(Icons.restore),
+                    title: Text(s.slot),
+                    subtitle: Text(_when(s.savedAt)),
+                    onTap: () => onLoad(s.slot),
+                  );
+                },
+              ),
             ],
             const SectionTitle('Scenarios'),
             for (final s in scenarios)
               Card(
-                margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: InkWell(
                   key: ValueKey('scenario-${s.id}'),
                   borderRadius: BorderRadius.circular(AppRadius.md),
                   onTap: () => onPick(s.id),
                   child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
+                    padding: const EdgeInsets.all(AppSpacing.sm),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('${s.year}', style: t.labelMedium),
-                        Text(s.name, style: t.titleLarge),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(s.description),
-                        for (final o in s.objectives)
-                          Hint('• ${o.description}'),
-                        const SizedBox(height: AppSpacing.xs),
+                        Row(
+                          children: [
+                            Expanded(child: Text(s.name, style: t.titleMedium)),
+                            Text(
+                              '${s.year} · '
+                              '${(s.durationTicks / ticksPerDay).round()} days',
+                              style: t.labelMedium?.copyWith(color: primary),
+                            ),
+                          ],
+                        ),
                         Text(
-                          '${(s.durationTicks / ticksPerDay).round()} '
-                          'trading days · Play',
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
+                          s.description,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.bodySmall,
                         ),
                       ],
                     ),
                   ),
                 ),
               ),
+            const SectionTitle('Free play'),
+            const Hint('No crisis scripted: pick a country and trade.'),
+            Gap(
+              children: [
+                for (final c in freeCountries)
+                  OutlinedButton(
+                    key: ValueKey('free-${c.id}'),
+                    onPressed: () => onPick(freePlayId(c.id)),
+                    child: Text(c.name),
+                  ),
+              ],
+            ),
           ],
         ),
       ),

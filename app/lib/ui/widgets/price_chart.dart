@@ -10,21 +10,24 @@ import 'package:margin_call/ui/widgets/common.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PriceChart extends StatelessWidget {
-  const PriceChart({required this.candles, super.key});
+  const PriceChart({required this.candles, this.height = 180, super.key});
   final List<Candle> candles;
+
+  /// Fixed height; null fills the space it is given.
+  final double? height;
 
   @override
   Widget build(BuildContext context) {
     if (candles.length < 2) {
-      return const SizedBox(
-        height: 180,
-        child: Center(child: Hint('Waiting for trades…')),
+      return SizedBox(
+        height: height,
+        child: const Center(child: Hint('Waiting for trades…')),
       );
     }
     final scheme = Theme.of(context).colorScheme;
     final up = candles.last.close >= candles.first.close;
     return SizedBox(
-      height: 180,
+      height: height,
       child: CustomPaint(
         size: Size.infinite,
         painter: ChartPainter(

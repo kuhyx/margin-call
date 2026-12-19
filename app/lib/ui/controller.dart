@@ -4,11 +4,26 @@ library;
 import 'dart:async';
 
 import 'package:margin_call/engine/engine.dart';
+import 'package:margin_call/ui/free_play.dart';
 import 'package:margin_call/ui/snapshot.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Play speeds offered in the top bar: label -> ticks per second.
 const speeds = <(String, int)>[('1×', 2), ('2×', 8), ('4×', 24), ('8×', 80)];
+
+/// The speed after [tps] in [speeds] (wraps to the slowest).
+int nextSpeed(int tps) {
+  final i = speeds.indexWhere((s) => s.$2 == tps);
+  return speeds[(i + 1) % speeds.length].$2;
+}
+
+/// The label of [tps] (e.g. `2×`), or `<tps>/s` for an unlisted speed.
+String speedLabel(int tps) {
+  for (final (label, t) in speeds) {
+    if (t == tps) return label;
+  }
+  return '$tps/s';
+}
 
 class SimController extends ChangeNotifier {
   static const frame = Duration(milliseconds: 100);
@@ -25,8 +40,10 @@ class SimController extends ChangeNotifier {
   bool get running => _timer != null;
   int get tps => _tps;
 
-  /// Starts [scenarioId] (paused).
+  /// Starts [scenarioId] (paused): a preset or `free-<country>`.
   void loadScenario(String scenarioId, [int? seed]) {
+    final free = freePlayCountry(scenarioId);
+    if (free != null) return _replace(buildFreePlay(free, seed));
     final def = getScenario(scenarioId);
     if (def == null) throw ArgumentError.value(scenarioId, 'scenarioId');
     _replace(def.build(seed));

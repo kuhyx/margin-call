@@ -44,108 +44,151 @@ class _PortfolioTabState extends State<PortfolioTab> {
         ? _lender
         : lenderIds.firstOrNull;
     final amount = parseNum(_amount.text) ?? 0;
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      children: [
-        Panel(
+    Widget position(BuildContext context, int i) {
+      final pos = s.positions[i];
+      return ListTile(
+        key: ValueKey('pos-${pos.id}'),
+        contentPadding: EdgeInsets.zero,
+        onTap: () => widget.onSelect(pos.id),
+        title: Text('${pos.symbol}  ${qty(pos.qty)}'),
+        subtitle: Text('avg ${px(pos.avgCost)} · last ${px(pos.price)}'),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            KvRow('Cash', money(p.cash), color: signColor(context, p.cash)),
-            KvRow('Total assets', money(p.totalAssets)),
-            KvRow('Total debt', money(p.totalDebt)),
-            KvRow(
-              'Equity',
-              money(p.equity),
-              color: signColor(context, p.equity),
+            Text(
+              money(pos.pnl),
+              style: TextStyle(color: signColor(context, pos.pnl)),
             ),
-            KvRow(
-              'Margin ratio',
-              p.totalAssets > 0 ? pct(p.marginRatio, 1) : '—',
+            TextButton(
+              onPressed: () => widget.run(
+                OrderCommand(
+                  MarketOrderLoose(
+                    instrumentId: pos.id,
+                    side: pos.qty > 0 ? 'SELL' : 'BUY',
+                    qty: pos.qty.abs(),
+                  ),
+                ),
+                'Close ${pos.symbol}',
+              ),
+              child: const Text('Close'),
             ),
-            if (p.status != 'ACTIVE') KvRow('Account', p.status),
           ],
         ),
-        const SectionTitle('Positions'),
-        if (s.positions.isEmpty)
-          const Hint('No positions yet. Pick a market and place an order.'),
-        for (final pos in s.positions)
-          ListTile(
-            key: ValueKey('pos-${pos.id}'),
-            contentPadding: EdgeInsets.zero,
-            onTap: () => widget.onSelect(pos.id),
-            title: Text('${pos.symbol}  ${qty(pos.qty)}'),
-            subtitle: Text('avg ${px(pos.avgCost)} · last ${px(pos.price)}'),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
+      );
+    }
+
+    return MinFit(
+      minHeight: 480,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Panel(
               children: [
-                Text(
-                  money(pos.pnl),
-                  style: TextStyle(color: signColor(context, pos.pnl)),
-                ),
-                TextButton(
-                  onPressed: () => widget.run(
-                    OrderCommand(
-                      MarketOrderLoose(
-                        instrumentId: pos.id,
-                        side: pos.qty > 0 ? 'SELL' : 'BUY',
-                        qty: pos.qty.abs(),
+                Row(
+                  children: [
+                    Expanded(
+                      child: KvRow(
+                        'Cash',
+                        money(p.cash),
+                        color: signColor(context, p.cash),
                       ),
                     ),
-                    'Close ${pos.symbol}',
-                  ),
-                  child: const Text('Close'),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: KvRow(
+                        'Equity',
+                        money(p.equity),
+                        color: signColor(context, p.equity),
+                      ),
+                    ),
+                  ],
                 ),
+                Row(
+                  children: [
+                    Expanded(child: KvRow('Assets', money(p.totalAssets))),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(child: KvRow('Debt', money(p.totalDebt))),
+                  ],
+                ),
+                KvRow(
+                  'Margin ratio',
+                  p.totalAssets > 0 ? pct(p.marginRatio, 1) : '—',
+                ),
+                if (p.status != 'ACTIVE') KvRow('Account', p.status),
               ],
             ),
-          ),
-        const SectionTitle('Credit'),
-        for (final l in s.loans)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text('${money(l.principal)} @ ${pct(l.rate)}'),
-            subtitle: Text(l.id),
-            trailing: TextButton(
-              onPressed: () =>
-                  widget.run(RepayLoanCommand(loanId: l.id), 'Repay ${l.id}'),
-              child: const Text('Repay'),
+            const SectionTitle('Positions'),
+            if (s.positions.isEmpty)
+              const Hint('No positions yet. Pick a market and place an order.'),
+            Expanded(
+              child: PagedList(
+                count: s.positions.length,
+                rowHeight: 64,
+                builder: position,
+              ),
             ),
-          ),
-        if (lender == null)
-          const Hint('No bank lends in this scenario.')
-        else
-          Gap(
-            children: [
-              DropdownButton<String>(
-                key: const ValueKey('lender'),
-                value: lender,
-                items: [
-                  for (final b in s.lenders)
-                    DropdownMenuItem(value: b.id, child: Text(b.name)),
+            const SectionTitle('Credit'),
+            PagedList(
+              count: s.loans.length,
+              rowHeight: 56,
+              maxRows: 2,
+              builder: (context, i) {
+                final l = s.loans[i];
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('${money(l.principal)} @ ${pct(l.rate)}'),
+                  subtitle: Text(l.id),
+                  trailing: TextButton(
+                    onPressed: () => widget.run(
+                      RepayLoanCommand(loanId: l.id),
+                      'Repay ${l.id}',
+                    ),
+                    child: const Text('Repay'),
+                  ),
+                );
+              },
+            ),
+            if (lender == null)
+              const Hint('No bank lends in this scenario.')
+            else
+              Gap(
+                children: [
+                  DropdownButton<String>(
+                    key: const ValueKey('lender'),
+                    value: lender,
+                    items: [
+                      for (final b in s.lenders)
+                        DropdownMenuItem(value: b.id, child: Text(b.name)),
+                    ],
+                    onChanged: (v) => setState(() => _lender = v),
+                  ),
+                  SizedBox(
+                    width: 140,
+                    child: NumField(
+                      controller: _amount,
+                      label: 'Amount',
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  FilledButton(
+                    onPressed: amount > 0
+                        ? () => widget.run(
+                            BorrowCommand(
+                              lenderAccountId: lender,
+                              principal: amount,
+                            ),
+                            'Borrow',
+                          )
+                        : null,
+                    child: const Text('Borrow'),
+                  ),
                 ],
-                onChanged: (v) => setState(() => _lender = v),
               ),
-              SizedBox(
-                width: 140,
-                child: NumField(
-                  controller: _amount,
-                  label: 'Amount',
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-              FilledButton(
-                onPressed: amount > 0
-                    ? () => widget.run(
-                        BorrowCommand(
-                          lenderAccountId: lender,
-                          principal: amount,
-                        ),
-                        'Borrow',
-                      )
-                    : null,
-                child: const Text('Borrow'),
-              ),
-            ],
-          ),
-      ],
+          ],
+        ),
+      ),
     );
   }
 }

@@ -30,8 +30,12 @@ void main() {
       expect(find.text('${first.symbol} · ${first.name}'), findsOneWidget);
       await t.tap(find.byKey(ValueKey('watch-${s.instruments.last.id}')));
       expect(selected, [s.instruments.last.id]);
+      await t.tap(find.text('Order book'));
+      await t.pump();
+      expect(find.text('Order ticket'), findsNothing);
       await t.tap(find.byKey(const ValueKey('bid-0.5')));
       await t.pump();
+      expect(find.text('Order ticket'), findsOneWidget);
       expect(find.widgetWithText(TextField, 'Limit price'), findsOneWidget);
       await t.tap(find.text('Buy'));
       final o = (runs.commands.single as OrderCommand).order;
@@ -131,23 +135,34 @@ void main() {
     testWidgets('economies, quiet wire, no counters', (t) async {
       final w = world('crash-1929');
       await pumpBody(t, MacroTab(s: snap(w)));
-      expect(find.text('Quiet so far.'), findsOneWidget);
       expect(find.text('Crisis counters'), findsNothing);
       final e = w.economies.values.first;
       expect(find.text('${e.name} · ${e.currency}'), findsOneWidget);
+      await t.tap(find.text('News wire'));
+      await t.pump();
+      expect(find.text('Quiet so far.'), findsOneWidget);
+      await t.tap(find.text('Goals'));
+      await t.pump();
+      expect(find.text('0 of 3 crisis milestones hit.'), findsOneWidget);
+      expect(find.byIcon(Icons.radio_button_unchecked), findsNWidgets(3));
     });
 
     testWidgets('counters and events of every severity', (t) async {
       final w = world('crash-1929');
-      w.counters.marginCalls = 3;
+      w.counters.marginCalls = 4;
       emit(w, 'A', 'all fine');
       emit(w, 'B', 'careful', null, 'warn');
       emit(w, 'C', 'boom', null, 'critical');
       await pumpBody(t, MacroTab(s: snap(w)));
-      expect(find.text('marginCalls: 3'), findsOneWidget);
+      expect(find.text('marginCalls: 4'), findsOneWidget);
+      await t.tap(find.text('News wire'));
+      await t.pump();
       expect(find.byIcon(Icons.info_outline), findsOneWidget);
       expect(find.byIcon(Icons.error_outline), findsOneWidget);
       expect(find.byIcon(Icons.warning_amber), findsOneWidget);
+      await t.tap(find.text('Goals'));
+      await t.pump();
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
     });
   });
 }

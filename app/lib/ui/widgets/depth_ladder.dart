@@ -11,9 +11,17 @@ import 'package:margin_call/ui/widgets/common.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DepthLadder extends StatelessWidget {
-  const DepthLadder({required this.depth, required this.onPrice, super.key});
+  const DepthLadder({
+    required this.depth,
+    required this.onPrice,
+    this.levels = 10,
+    super.key,
+  });
   final L2Depth? depth;
   final ValueChanged<double> onPrice;
+
+  /// Price levels shown per side.
+  final int levels;
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +81,8 @@ class DepthLadder extends StatelessWidget {
             Expanded(child: Text('Ask size', textAlign: TextAlign.end)),
           ],
         ),
-        for (final l in d.asks.reversed) level(l, bid: false),
+        for (final l in d.asks.take(levels).toList().reversed)
+          level(l, bid: false),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
           child: Text(
@@ -83,7 +92,7 @@ class DepthLadder extends StatelessWidget {
             style: TextStyle(color: scheme.onSurfaceVariant),
           ),
         ),
-        for (final l in d.bids) level(l, bid: true),
+        for (final l in d.bids.take(levels)) level(l, bid: true),
       ],
     );
   }

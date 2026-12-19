@@ -31,13 +31,13 @@ class _CorporateTabState extends State<CorporateTab> {
   Widget build(BuildContext context) {
     final s = widget.s;
     final co = s.companies.where((c) => c.id == _focus).firstOrNull;
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
+    return FitBox(
       children: [
         for (final c in s.companies)
           ListTile(
             key: ValueKey('co-${c.id}'),
             contentPadding: EdgeInsets.zero,
+            dense: true,
             selected: c.id == _focus,
             onTap: () => setState(() => _focus = c.id),
             title: Text('${c.ticker} · ${c.name}'),
@@ -50,9 +50,19 @@ class _CorporateTabState extends State<CorporateTab> {
             ),
             trailing: Text(px(c.price)),
           ),
+        ListTile(
+          key: const ValueKey('co-new'),
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          selected: co == null,
+          leading: const Icon(Icons.add_business_outlined),
+          title: const Text('New company'),
+          onTap: () => setState(() => _focus = null),
+        ),
         if (co != null)
-          CompanyActions(key: ValueKey(co.id), co: co, s: s, run: widget.run),
-        Incorporate(run: widget.run),
+          CompanyActions(key: ValueKey(co.id), co: co, s: s, run: widget.run)
+        else
+          Incorporate(run: widget.run),
       ],
     );
   }
@@ -82,6 +92,7 @@ class _CompanyActionsState extends State<CompanyActions> {
   final _debt = TextEditingController(text: '1000000');
   final _strip = TextEditingController(text: '0.25');
   String? _target;
+  String _action = 'dividend';
 
   @override
   void dispose() {
@@ -104,6 +115,7 @@ class _CompanyActionsState extends State<CompanyActions> {
     final tgt = others.any((o) => o.id == _target)
         ? _target!
         : others.firstOrNull?.id;
+    final action = _action == 'merger' && tgt == null ? 'dividend' : _action;
     return Panel(
       children: [
         Text(co.name, style: Theme.of(context).textTheme.titleMedium),
@@ -131,76 +143,88 @@ class _CompanyActionsState extends State<CompanyActions> {
           ),
         ],
         if (co.controlled) ...[
-          const SectionTitle('Dividend'),
-          Gap(
-            children: [
-              SizedNum(_dps, 'Per share'),
-              OutlinedButton(
-                onPressed: () => run(
-                  SetDividendCommand(companyId: co.id, dps: _n(_dps)),
-                  'Set dividend',
-                ),
-                child: const Text('Set'),
-              ),
-              OutlinedButton(
-                onPressed: () => run(
-                  SetDividendCommand(
-                    companyId: co.id,
-                    dps: _n(_dps),
-                    special: true,
-                  ),
-                  'Special dividend',
-                ),
-                child: const Text('Pay special'),
-              ),
+          const SizedBox(height: AppSpacing.sm),
+          SegmentedButton<String>(
+            showSelectedIcon: false,
+            segments: [
+              const ButtonSegment(value: 'dividend', label: Text('Dividend')),
+              const ButtonSegment(value: 'debt', label: Text('Debt')),
+              const ButtonSegment(value: 'strip', label: Text('Strip')),
+              if (tgt != null)
+                const ButtonSegment(value: 'merger', label: Text('Merger')),
             ],
+            selected: {action},
+            onSelectionChanged: (v) => setState(() => _action = v.first),
           ),
-          const SectionTitle('Issue debt'),
-          Gap(
-            children: [
-              SizedNum(_debt, 'Amount', width: 140),
-              OutlinedButton(
-                onPressed: () => run(
-                  IssueDebtCommand(
-                    companyId: co.id,
-                    amount: _n(_debt),
-                    form: 'BOND',
-                    years: 5,
+          if (action == 'dividend')
+            Gap(
+              children: [
+                SizedNum(_dps, 'Per share'),
+                OutlinedButton(
+                  onPressed: () => run(
+                    SetDividendCommand(companyId: co.id, dps: _n(_dps)),
+                    'Set dividend',
                   ),
-                  'Issue bond',
+                  child: const Text('Set'),
                 ),
-                child: const Text('5y bond'),
-              ),
-              OutlinedButton(
-                onPressed: () => run(
-                  IssueDebtCommand(
-                    companyId: co.id,
-                    amount: _n(_debt),
-                    form: 'LOAN',
-                    years: 3,
-                    kind: 'LBO',
+                OutlinedButton(
+                  onPressed: () => run(
+                    SetDividendCommand(
+                      companyId: co.id,
+                      dps: _n(_dps),
+                      special: true,
+                    ),
+                    'Special dividend',
                   ),
-                  'LBO loan',
+                  child: const Text('Pay special'),
                 ),
-                child: const Text('LBO loan'),
-              ),
-            ],
-          ),
-          const SectionTitle('Strip assets'),
-          Gap(
-            children: [
-              SizedNum(_strip, 'Fraction 0–1'),
-              OutlinedButton(
-                onPressed: () => run(
-                  StripAssetsCommand(companyId: co.id, fraction: _n(_strip)),
-                  'Strip assets',
+              ],
+            ),
+          if (action == 'debt')
+            Gap(
+              children: [
+                SizedNum(_debt, 'Amount', width: 140),
+                OutlinedButton(
+                  onPressed: () => run(
+                    IssueDebtCommand(
+                      companyId: co.id,
+                      amount: _n(_debt),
+                      form: 'BOND',
+                      years: 5,
+                    ),
+                    'Issue bond',
+                  ),
+                  child: const Text('5y bond'),
                 ),
-                child: const Text('Sell off'),
-              ),
-            ],
-          ),
-          if (tgt != null) ...[
-            const SectionTitle('Leveraged merger'),
+                OutlinedButton(
+                  onPressed: () => run(
+                    IssueDebtCommand(
+                      companyId: co.id,
+                      amount: _n(_debt),
+                      form: 'LOAN',
+                      years: 3,
+                      kind: 'LBO',
+                    ),
+                    'LBO loan',
+                  ),
+                  child: const Text('LBO loan'),
+                ),
+              ],
+            ),
+          if (action == 'strip')
+            Gap(
+              children: [
+                SizedNum(_strip, 'Fraction 0–1'),
+                OutlinedButton(
+                  onPressed: () => run(
+                    StripAssetsCommand(companyId: co.id, fraction: _n(_strip)),
+                    'Strip assets',
+                  ),
+                  child: const Text('Sell off'),
+                ),
+              ],
+            ),
+          if (action == 'merger' && tgt != null)
             Gap(
               children: [
                 DropdownButton<String>(
@@ -224,7 +248,6 @@ class _CompanyActionsState extends State<CompanyActions> {
                 ),
               ],
             ),
-          ],
         ],
       ],
     );

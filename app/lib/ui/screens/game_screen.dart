@@ -83,9 +83,11 @@ class _GameScreenState extends State<GameScreen> {
             if (s.done)
               MaterialBanner(
                 content: Text(
-                  'Scenario over. '
-                  '${s.objectives.where((o) => o.reached).length} of '
-                  '${s.objectives.length} crisis milestones hit.',
+                  s.objectives.isEmpty
+                      ? 'Game over. Net worth ${money(s.player.equity)}.'
+                      : 'Scenario over. '
+                            '${s.objectives.where((o) => o.reached).length} of '
+                            '${s.objectives.length} crisis milestones hit.',
                 ),
                 actions: [
                   TextButton(
@@ -135,93 +137,84 @@ class TopBar extends StatelessWidget {
     final p = s.player;
     final running = sim.running;
     final scheme = Theme.of(context).colorScheme;
-    final success = Theme.of(context).extension<AppStatusColors>()!.success;
     return Material(
       color: scheme.surfaceContainerHighest,
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
+          vertical: AppSpacing.xs,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                Text(s.date, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: LinearProgressIndicator(
-                    value: s.tick / (s.maxTicks < 1 ? 1 : s.maxTicks),
-                  ),
+                IconButton.filled(
+                  key: const ValueKey('play'),
+                  tooltip: running ? 'Pause' : 'Play',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: running
+                      ? sim.pause
+                      : s.done
+                      ? null
+                      : sim.play,
+                  icon: Icon(running ? Icons.pause : Icons.play_arrow),
                 ),
-              ],
-            ),
-            Gap(
-              children: [
-                if (running)
-                  FilledButton.icon(
-                    onPressed: sim.pause,
-                    icon: const Icon(Icons.pause),
-                    label: const Text('Pause'),
-                  )
-                else
-                  FilledButton.icon(
-                    onPressed: s.done ? null : sim.play,
-                    icon: const Icon(Icons.play_arrow),
-                    label: const Text('Play'),
-                  ),
-                OutlinedButton(
+                TextButton(
                   onPressed: running || s.done ? null : () => sim.advance(1),
                   child: const Text('+1h'),
                 ),
-                OutlinedButton(
+                TextButton(
                   onPressed: running || s.done ? null : () => sim.advance(8),
                   child: const Text('+1d'),
                 ),
-                for (final (label, tps) in speeds)
-                  ChoiceChip(
-                    label: Text(label),
-                    selected: sim.tps == tps,
-                    onSelected: (_) => sim.setSpeed(tps),
-                  ),
-              ],
-            ),
-            Wrap(
-              spacing: AppSpacing.md,
-              children: [
-                Text(
-                  'Cash ${money(p.cash)}',
-                  style: TextStyle(color: signColor(context, p.cash)),
+                TextButton(
+                  key: const ValueKey('speed'),
+                  onPressed: () => sim.setSpeed(nextSpeed(sim.tps)),
+                  child: Text(speedLabel(sim.tps)),
                 ),
-                Text(
-                  'Net worth ${money(p.equity)}',
-                  style: TextStyle(color: signColor(context, p.equity)),
-                ),
-                Text(
-                  'Margin '
-                  '${p.totalAssets > 0 ? pct(p.marginRatio, 1) : '—'}',
-                  style: TextStyle(
-                    color: p.marginRatio < 0.3 && p.totalDebt > 0
-                        ? scheme.error
-                        : null,
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(s.date, overflow: TextOverflow.ellipsis),
+                      LinearProgressIndicator(
+                        value: s.tick / (s.maxTicks < 1 ? 1 : s.maxTicks),
+                      ),
+                    ],
                   ),
                 ),
-                if (p.status != 'ACTIVE')
-                  Text(p.status, style: TextStyle(color: scheme.error)),
               ],
             ),
-            Wrap(
-              spacing: AppSpacing.md,
+            Row(
               children: [
-                for (final o in s.objectives)
-                  Text(
-                    '${o.reached ? '✔' : '○'} ${o.description}',
+                Expanded(
+                  child: Text(
+                    'Cash ${money(p.cash)}',
+                    style: TextStyle(color: signColor(context, p.cash)),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    'Net ${money(p.equity)}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: signColor(context, p.equity)),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    p.status != 'ACTIVE' ? p.status : 'Margin ${_margin(p)}',
+                    textAlign: TextAlign.end,
                     style: TextStyle(
-                      fontSize: AppTextSize.label,
-                      color: o.reached ? success : scheme.onSurfaceVariant,
+                      color:
+                          p.status != 'ACTIVE' ||
+                              (p.marginRatio < 0.3 && p.totalDebt > 0)
+                          ? scheme.error
+                          : null,
                     ),
                   ),
+                ),
               ],
             ),
           ],
@@ -230,3 +223,5 @@ class TopBar extends StatelessWidget {
     );
   }
 }
+
+String _margin(PlayerRow p) => p.totalAssets > 0 ? pct(p.marginRatio, 1) : '—';

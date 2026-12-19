@@ -8,16 +8,22 @@ import 'package:margin_call/ui/theme.dart';
 import 'package:margin_call/ui/widgets/common.dart';
 import 'package:material_ui/material_ui.dart';
 
-class MacroTab extends StatelessWidget {
+class MacroTab extends StatefulWidget {
   const MacroTab({required this.s, super.key});
   final Snapshot s;
 
   @override
-  Widget build(BuildContext context) {
+  State<MacroTab> createState() => _MacroTabState();
+}
+
+class _MacroTabState extends State<MacroTab> {
+  String _view = 'economy';
+
+  Widget _economy(BuildContext context) {
+    final s = widget.s;
     final counters = s.counters.entries.where((e) => e.value > 0).toList();
-    final scheme = Theme.of(context).colorScheme;
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
+    return FitBox(
+      padding: EdgeInsets.zero,
       children: [
         for (final e in s.economies)
           Panel(
@@ -48,23 +54,87 @@ class MacroTab extends StatelessWidget {
             ],
           ),
         ],
-        const SectionTitle('News wire'),
-        if (s.events.isEmpty) const Hint('Quiet so far.'),
-        for (final e in s.events)
+      ],
+    );
+  }
+
+  Widget _news(BuildContext context) {
+    final events = widget.s.events;
+    final scheme = Theme.of(context).colorScheme;
+    if (events.isEmpty) return const Hint('Quiet so far.');
+    return PagedList(
+      count: events.length,
+      rowHeight: 64,
+      builder: (context, i) {
+        final e = events[i];
+        return ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(
+            e.severity == 'critical'
+                ? Icons.warning_amber
+                : e.severity == 'warn'
+                ? Icons.error_outline
+                : Icons.info_outline,
+            color: e.severity == 'info' ? null : scheme.error,
+          ),
+          title: Text(e.headline, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Text('${e.date} · ${e.type}', maxLines: 1),
+        );
+      },
+    );
+  }
+
+  Widget _goals(BuildContext context) {
+    final s = widget.s;
+    final success = Theme.of(context).extension<AppStatusColors>()!.success;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return FitBox(
+      padding: EdgeInsets.zero,
+      children: [
+        Hint(
+          '${s.objectives.where((o) => o.reached).length} of '
+          '${s.objectives.length} crisis milestones hit.',
+        ),
+        if (s.objectives.isEmpty)
+          const Hint('Free play: no milestones, just markets.'),
+        for (final o in s.objectives)
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Icon(
-              e.severity == 'critical'
-                  ? Icons.warning_amber
-                  : e.severity == 'warn'
-                  ? Icons.error_outline
-                  : Icons.info_outline,
-              color: e.severity == 'info' ? null : scheme.error,
+              o.reached ? Icons.check_circle : Icons.radio_button_unchecked,
+              color: o.reached ? success : muted,
             ),
-            title: Text(e.headline),
-            subtitle: Text('${e.date} · ${e.type}'),
+            title: Text(o.description),
           ),
       ],
     );
   }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(AppSpacing.md),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SegmentedButton<String>(
+          showSelectedIcon: false,
+          segments: const [
+            ButtonSegment(value: 'economy', label: Text('Economy')),
+            ButtonSegment(value: 'news', label: Text('News wire')),
+            ButtonSegment(value: 'goals', label: Text('Goals')),
+          ],
+          selected: {_view},
+          onSelectionChanged: (v) => setState(() => _view = v.first),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Expanded(
+          child: switch (_view) {
+            'economy' => _economy(context),
+            'news' => _news(context),
+            _ => _goals(context),
+          },
+        ),
+      ],
+    ),
+  );
 }

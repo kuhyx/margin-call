@@ -79,122 +79,146 @@ class _OptionsTabState extends State<OptionsTab> {
       return k != 0 ? k : a.type.compareTo(b.type);
     });
     void refresh(String _) => setState(() {});
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      children: [
-        Panel(
+    Widget series(BuildContext context, int i) {
+      final o = rows[i];
+      return ListTile(
+        key: ValueKey('series-${o.id}'),
+        contentPadding: EdgeInsets.zero,
+        title: Text(
+          '${o.underlyingId.replaceFirst(RegExp(r'^\w+:'), '')} '
+          '${o.type} ${jsStr(o.strike)} · exp '
+          '${math.max(0, ((o.expiryTick - s.tick) / 8).ceil())}d',
+          maxLines: 1,
+        ),
+        subtitle: Text(
+          'bid ${px(o.bid)} · ask ${px(o.ask)} · IV ${pct(o.iv, 0)}'
+          ' · Δ ${jsFixed(o.delta, 2)}'
+          '${o.held != 0 ? ' · held ${qty(o.held)}' : ''}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Text('New series', style: Theme.of(context).textTheme.titleMedium),
-            Gap(
+            for (final (side, label) in [('BUY', 'Buy'), ('SELL', 'Write')])
+              TextButton(
+                onPressed: ok
+                    ? () => _trade(
+                        o.underlyingId,
+                        o.type,
+                        o.strike,
+                        o.expiryTick,
+                        side,
+                        o.underlyingId,
+                      )
+                    : null,
+                child: Text(label),
+              ),
+          ],
+        ),
+      );
+    }
+
+    return MinFit(
+      minHeight: 420,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Panel(
               children: [
-                DropdownButton<String>(
-                  key: const ValueKey('underlying'),
-                  value: u.id,
-                  items: [
-                    for (final o in s.optionables)
-                      DropdownMenuItem(value: o.id, child: Text(o.name)),
+                Text(
+                  'New series',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Gap(
+                  children: [
+                    DropdownButton<String>(
+                      key: const ValueKey('underlying'),
+                      value: u.id,
+                      items: [
+                        for (final o in s.optionables)
+                          DropdownMenuItem(value: o.id, child: Text(o.name)),
+                      ],
+                      onChanged: (v) => setState(() => _und = v),
+                    ),
+                    SegmentedButton<String>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(value: 'CALL', label: Text('Call')),
+                        ButtonSegment(value: 'PUT', label: Text('Put')),
+                      ],
+                      selected: {_type},
+                      onSelectionChanged: (v) =>
+                          setState(() => _type = v.first),
+                    ),
+                    SizedBox(
+                      width: 90,
+                      child: NumField(
+                        controller: _contracts,
+                        label: 'Contracts',
+                        onChanged: refresh,
+                      ),
+                    ),
+                    SizedBox(
+                      width: 90,
+                      child: NumField(
+                        controller: _money,
+                        label: '× spot',
+                        onChanged: refresh,
+                      ),
+                    ),
+                    SizedBox(
+                      width: 90,
+                      child: NumField(
+                        controller: _days,
+                        label: 'Days',
+                        onChanged: refresh,
+                      ),
+                    ),
+                    Text('K=${jsStr(strike)}'),
+                    FilledButton(
+                      onPressed: ok
+                          ? () => _trade(
+                              u.id,
+                              _type,
+                              strike,
+                              expiry,
+                              'BUY',
+                              u.name,
+                            )
+                          : null,
+                      child: const Text('Buy'),
+                    ),
+                    OutlinedButton(
+                      onPressed: ok
+                          ? () => _trade(
+                              u.id,
+                              _type,
+                              strike,
+                              expiry,
+                              'SELL',
+                              u.name,
+                            )
+                          : null,
+                      child: const Text('Write'),
+                    ),
                   ],
-                  onChanged: (v) => setState(() => _und = v),
-                ),
-                SegmentedButton<String>(
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(value: 'CALL', label: Text('Call')),
-                    ButtonSegment(value: 'PUT', label: Text('Put')),
-                  ],
-                  selected: {_type},
-                  onSelectionChanged: (v) => setState(() => _type = v.first),
-                ),
-                SizedBox(
-                  width: 90,
-                  child: NumField(
-                    controller: _contracts,
-                    label: 'Contracts',
-                    onChanged: refresh,
-                  ),
-                ),
-                SizedBox(
-                  width: 90,
-                  child: NumField(
-                    controller: _money,
-                    label: '× spot',
-                    onChanged: refresh,
-                  ),
-                ),
-                SizedBox(
-                  width: 90,
-                  child: NumField(
-                    controller: _days,
-                    label: 'Days',
-                    onChanged: refresh,
-                  ),
-                ),
-                Text('K=${jsStr(strike)}'),
-                FilledButton(
-                  onPressed: ok
-                      ? () => _trade(u.id, _type, strike, expiry, 'BUY', u.name)
-                      : null,
-                  child: const Text('Buy'),
-                ),
-                OutlinedButton(
-                  onPressed: ok
-                      ? () =>
-                            _trade(u.id, _type, strike, expiry, 'SELL', u.name)
-                      : null,
-                  child: const Text('Write'),
                 ),
               ],
+            ),
+            if (rows.isEmpty) const Hint('No series open yet. Open one above.'),
+            Expanded(
+              child: PagedList(
+                count: rows.length,
+                rowHeight: 64,
+                builder: series,
+              ),
             ),
           ],
         ),
-        if (rows.isEmpty) const Hint('No series open yet. Open one above.'),
-        for (final o in rows)
-          ListTile(
-            key: ValueKey('series-${o.id}'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(
-              '${o.underlyingId.replaceFirst(RegExp(r'^\w+:'), '')} '
-              '${o.type} ${jsStr(o.strike)} · exp '
-              '${math.max(0, ((o.expiryTick - s.tick) / 8).ceil())}d',
-            ),
-            subtitle: Text(
-              'bid ${px(o.bid)} · ask ${px(o.ask)} · IV ${pct(o.iv, 0)}'
-              ' · Δ ${jsFixed(o.delta, 2)}'
-              '${o.held != 0 ? ' · held ${qty(o.held)}' : ''}',
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextButton(
-                  onPressed: ok
-                      ? () => _trade(
-                          o.underlyingId,
-                          o.type,
-                          o.strike,
-                          o.expiryTick,
-                          'BUY',
-                          o.underlyingId,
-                        )
-                      : null,
-                  child: const Text('Buy'),
-                ),
-                TextButton(
-                  onPressed: ok
-                      ? () => _trade(
-                          o.underlyingId,
-                          o.type,
-                          o.strike,
-                          o.expiryTick,
-                          'SELL',
-                          o.underlyingId,
-                        )
-                      : null,
-                  child: const Text('Write'),
-                ),
-              ],
-            ),
-          ),
-      ],
+      ),
     );
   }
 }

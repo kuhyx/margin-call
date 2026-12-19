@@ -47,6 +47,16 @@ class _OrderTicketState extends State<OrderTicket> {
   final _show = TextEditingController(text: '20');
 
   @override
+  void initState() {
+    super.initState();
+    final p = widget.pickedPrice;
+    if (p != null) {
+      _price.text = jsStr(p);
+      _type = 'LIMIT';
+    }
+  }
+
+  @override
   void didUpdateWidget(OrderTicket old) {
     super.didUpdateWidget(old);
     if (old.inst.id != widget.inst.id) _price.text = px(widget.inst.price);

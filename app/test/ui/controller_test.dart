@@ -43,6 +43,13 @@ void main() {
     sim.dispose();
   });
 
+  test('speed cycle and labels', () {
+    expect(nextSpeed(speeds.last.$2), speeds.first.$2);
+    expect(nextSpeed(999), speeds.first.$2);
+    expect(speedLabel(speeds.first.$2), speeds.first.$1);
+    expect(speedLabel(3), '3/s');
+  });
+
   test('setSpeed clamps to 1..240', () {
     final sim = SimController()..setSpeed(0);
     expect(sim.tps, 1);

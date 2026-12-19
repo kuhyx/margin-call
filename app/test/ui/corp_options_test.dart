@@ -50,10 +50,16 @@ void main() {
       await t.tap(find.text('Set'));
       await typeInto(t, 'Per share', '0.5');
       await t.tap(find.text('Pay special'));
+      await t.tap(find.text('Debt'));
+      await t.pump();
       await t.tap(find.text('5y bond'));
       await t.tap(find.text('LBO loan'));
+      await t.tap(find.text('Strip'));
+      await t.pump();
       await typeInto(t, 'Fraction 0–1', '0.4');
       await t.tap(find.text('Sell off'));
+      await t.tap(find.text('Merger'));
+      await t.pump();
       await pickDropdown(t, const ValueKey('merger-target'), 'BUS');
       await t.tap(find.text('Merge'));
       final c = runs.commands;
@@ -76,8 +82,12 @@ void main() {
       await pumpBody(t, CorporateTab(s: snap(w), run: Runs().call));
       await t.tap(find.byKey(const ValueKey('co-RCA')));
       await t.pump();
-      expect(find.text('Strip assets'), findsOneWidget);
-      expect(find.text('Leveraged merger'), findsNothing);
+      expect(find.text('Strip'), findsOneWidget);
+      expect(find.text('Merger'), findsNothing);
+      expect(find.text('Incorporate a company'), findsNothing);
+      await t.tap(find.byKey(const ValueKey('co-new')));
+      await t.pump();
+      expect(find.text('Incorporate a company'), findsOneWidget);
     });
 
     testWidgets('incorporate a holding company', (t) async {

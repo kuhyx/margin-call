@@ -142,3 +142,131 @@ class SizedNum extends StatelessWidget {
     child: NumField(controller: controller, label: label),
   );
 }
+
+/// Content of any height that never scrolls: laid out at full width and, if
+/// taller than the space it is given, scaled down to fit.
+class FitBox extends StatelessWidget {
+  const FitBox({
+    required this.children,
+    this.padding = const EdgeInsets.all(AppSpacing.md),
+    super.key,
+  });
+  final List<Widget> children;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) => FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.topCenter,
+      child: SizedBox(
+        width: c.maxWidth,
+        child: Padding(
+          padding: padding,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A layout that fills its space (Expanded children) but needs at least
+/// [minHeight]: with less room (e.g. the keyboard is up) it is laid out at
+/// [minHeight] and scaled down instead of overflowing or scrolling.
+class MinFit extends StatelessWidget {
+  const MinFit({required this.minHeight, required this.child, super.key});
+  final double minHeight;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) => c.maxHeight >= minHeight
+        ? child
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.topCenter,
+            child: SizedBox(width: c.maxWidth, height: minHeight, child: child),
+          ),
+  );
+}
+
+/// A list without scrolling: shows the rows that fit in its height and pages
+/// through the rest with ‹ › buttons. With an unbounded height it shows at
+/// most [maxRows] rows per page.
+class PagedList extends StatefulWidget {
+  const PagedList({
+    required this.count,
+    required this.rowHeight,
+    required this.builder,
+    this.maxRows = 3,
+    super.key,
+  });
+  final int count;
+  final double rowHeight;
+  final IndexedWidgetBuilder builder;
+  final int maxRows;
+
+  @override
+  State<PagedList> createState() => _PagedListState();
+}
+
+class _PagedListState extends State<PagedList> {
+  static const _pager = 40.0;
+  int _page = 0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final n = widget.count;
+      final rh = widget.rowHeight;
+      final bounded = c.hasBoundedHeight;
+      final fit = bounded ? (c.maxHeight / rh).floor() : widget.maxRows;
+      final paged = n > fit;
+      final per = !paged
+          ? n
+          : bounded
+          ? ((c.maxHeight - _pager) / rh).floor().clamp(1, n)
+          : fit.clamp(1, n);
+      final pages = per == 0 ? 1 : (n / per).ceil();
+      final page = _page.clamp(0, pages - 1);
+      final from = page * per;
+      final to = (from + per).clamp(0, n);
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = from; i < to; i++)
+            SizedBox(height: rh, child: widget.builder(context, i)),
+          if (paged)
+            SizedBox(
+              height: _pager,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    tooltip: 'Previous page',
+                    onPressed: page > 0
+                        ? () => setState(() => _page = page - 1)
+                        : null,
+                    icon: const Icon(Icons.chevron_left),
+                  ),
+                  Text('${from + 1}–$to of $n'),
+                  IconButton(
+                    tooltip: 'Next page',
+                    onPressed: page < pages - 1
+                        ? () => setState(() => _page = page + 1)
+                        : null,
+                    icon: const Icon(Icons.chevron_right),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
