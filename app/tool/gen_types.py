@@ -62,6 +62,53 @@ def dart_type(name: str, ts: str) -> str:
     return t + ('?' if nullable else '')
 
 
+def from_json(t: str, e: str) -> str:
+    if t.endswith('?'):
+        return f'{e} == null ? null : {from_json(t[:-1], e)}'
+    if t == 'double':
+        return f'({e}! as num).toDouble()'
+    if t == 'int':
+        return f'({e}! as num).toInt()'
+    if t in ('String', 'bool'):
+        return f'{e}! as {t}'
+    if t == 'Map<String, dynamic>':
+        return f'Map<String, dynamic>.of({e}! as Map<String, dynamic>)'
+    if m := re.fullmatch(r'Map<String, (.+)>', t):
+        return f'({e}! as Map<String, dynamic>).map((k, v) => MapEntry(k, {from_json(m.group(1), "v")}))'
+    if m := re.fullmatch(r'List<(.+)>', t):
+        return f'[for (final v in {e}! as List<dynamic>) {from_json(m.group(1), "v")}]'
+    return f'{t}.fromJson({e}! as Map<String, dynamic>)'
+
+
+def to_json(t: str, e: str) -> str:
+    if t.endswith('?'):
+        inner = to_json(t[:-1], e + '!')
+        return e if inner == e + '!' else f'{e} == null ? null : {inner}'
+    if t in ('double', 'int', 'String', 'bool', 'Map<String, dynamic>'):
+        return e
+    if m := re.fullmatch(r'Map<String, (.+)>', t):
+        inner = to_json(m.group(1), 'v')
+        return e if inner == 'v' else f'{e}.map((k, v) => MapEntry(k, {inner}))'
+    if m := re.fullmatch(r'List<(.+)>', t):
+        inner = to_json(m.group(1), 'v')
+        return e if inner == 'v' else f'[for (final v in {e}) {inner}]'
+    return f'{e}.toJson()'
+
+
+def emit_class(name: str, fields: list[tuple[str, str, bool]]) -> str:
+    fs = [(f, dart_type(f, ts) + ('?' if opt and not dart_type(f, ts).endswith('?') else '')) for f, ts, opt in fields]
+    out = [f'class {name} {{', f'  {name}({{']
+    out += [f'    {"" if t.endswith("?") else "required "}this.{f},' for f, t in fs]
+    out += ['  });', '', f'  factory {name}.fromJson(Map<String, dynamic> j) => {name}(']
+    out += ['    ' + f + ': ' + from_json(t, "j['" + f + "']") + ',' for f, t in fs]
+    out += ['  );', '']
+    out += [f'  {t} {f};' for f, t in fs]
+    out += ['', '  Map<String, Object?> toJson() => {']
+    out += [f"    '{f}': {to_json(t, f)}," for f, t in fs]
+    out += ['  };', '}', '']
+    return '\n'.join(out)
+
+
 # TODO(session 10): map tsType -> Dart type + fromJson/toJson expressions, emit classes,
 # subclass the union members (InstrumentBase/AgentBase) from hand-written bases.
 if __name__ == '__main__':
