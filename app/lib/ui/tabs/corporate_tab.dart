@@ -300,14 +300,21 @@ class _IncorporateState extends State<Incorporate> {
               decoration: const InputDecoration(labelText: 'Ticker'),
             ),
           ),
-          DropdownButton<String>(
-            key: const ValueKey('jurisdiction'),
-            value: _jur,
-            items: [
-              for (final (id, label) in jurisdictionLabels)
-                DropdownMenuItem(value: id, child: Text(label)),
-            ],
-            onChanged: (v) => setState(() => _jur = v!),
+          SizedBox(
+            width: 200,
+            child: DropdownButton<String>(
+              key: const ValueKey('jurisdiction'),
+              isExpanded: true,
+              value: _jur,
+              items: [
+                for (final (id, label) in jurisdictionLabels)
+                  DropdownMenuItem(
+                    value: id,
+                    child: Text(label, overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: (v) => setState(() => _jur = v!),
+            ),
           ),
           SizedNum(_cap, 'Initial capital', width: 140),
           FilledButton(

@@ -141,13 +141,24 @@ class _MarketsTabState extends State<MarketsTab> {
               ),
             ] else ...[
               const Hint('Tap a level to trade at its price.'),
-              DepthLadder(
-                depth: s.depth,
-                levels: 6,
-                onPrice: (p) => setState(() {
-                  _picked = p;
-                  _view = 'trade';
-                }),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, c) => FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.topCenter,
+                    child: SizedBox(
+                      width: c.maxWidth,
+                      child: DepthLadder(
+                        depth: s.depth,
+                        levels: 6,
+                        onPrice: (p) => setState(() {
+                          _picked = p;
+                          _view = 'trade';
+                        }),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ],
           ],

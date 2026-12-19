@@ -153,25 +153,36 @@ class _PortfolioTabState extends State<PortfolioTab> {
             if (lender == null)
               const Hint('No bank lends in this scenario.')
             else
-              Gap(
+              Row(
                 children: [
-                  DropdownButton<String>(
-                    key: const ValueKey('lender'),
-                    value: lender,
-                    items: [
-                      for (final b in s.lenders)
-                        DropdownMenuItem(value: b.id, child: Text(b.name)),
-                    ],
-                    onChanged: (v) => setState(() => _lender = v),
+                  Expanded(
+                    child: DropdownButton<String>(
+                      key: const ValueKey('lender'),
+                      value: lender,
+                      isExpanded: true,
+                      items: [
+                        for (final b in s.lenders)
+                          DropdownMenuItem(
+                            value: b.id,
+                            child: Text(
+                              b.name,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: (v) => setState(() => _lender = v),
+                    ),
                   ),
+                  const SizedBox(width: AppSpacing.sm),
                   SizedBox(
-                    width: 140,
+                    width: 110,
                     child: NumField(
                       controller: _amount,
                       label: 'Amount',
                       onChanged: (_) => setState(() {}),
                     ),
                   ),
+                  const SizedBox(width: AppSpacing.sm),
                   FilledButton(
                     onPressed: amount > 0
                         ? () => widget.run(
