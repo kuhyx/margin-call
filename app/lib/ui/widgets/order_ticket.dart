@@ -74,7 +74,29 @@ class _OrderTicketState extends State<OrderTicket> {
         (_type != 'ICEBERG' || s > 0);
   }
 
+  /// Most units [side] can trade now (risk check at the best price).
+  double _max(String side) =>
+      side == 'BUY' ? widget.inst.maxBuy : widget.inst.maxSell;
+
+  bool _over(String side) => (parseNum(_qty.text) ?? 0) > _max(side);
+
+  String? _note;
+
+  /// Over the limit: cut the quantity to the most it can be, say so.
+  void _press(String side) {
+    if (!_over(side)) return _submit(side);
+    final m = _max(side);
+    setState(() {
+      _note = m > 0
+          ? 'You can ${side == 'BUY' ? 'buy' : 'sell'} at most ${qty(m)}. '
+                'Quantity set to ${qty(m)}.'
+          : 'You cannot ${side == 'BUY' ? 'buy' : 'sell'} any now.';
+      if (m > 0) _qty.text = jsStr(m);
+    });
+  }
+
   void _submit(String side) {
+    _note = null;
     final id = widget.inst.id;
     final q = parseNum(_qty.text)!;
     final p = parseNum(_price.text) ?? 0;
@@ -130,8 +152,18 @@ class _OrderTicketState extends State<OrderTicket> {
               child: NumField(
                 controller: _qty,
                 label: 'Quantity',
-                onChanged: (_) => setState(() {}),
+                onChanged: (_) => setState(() => _note = null),
               ),
+            ),
+            TextButton(
+              key: const ValueKey('max-buy'),
+              onPressed: widget.inst.maxBuy > 0
+                  ? () => setState(() {
+                      _note = null;
+                      _qty.text = jsStr(widget.inst.maxBuy);
+                    })
+                  : null,
+              child: Text('Max ${qty(widget.inst.maxBuy)}'),
             ),
             if (_type != 'MARKET')
               SizedBox(
@@ -153,18 +185,21 @@ class _OrderTicketState extends State<OrderTicket> {
               ),
           ],
         ),
+        if (_note != null) Hint(_note!),
         Row(
           children: [
             Expanded(
               child: FilledButton(
-                onPressed: valid ? () => _submit('BUY') : null,
+                style: _over('BUY') ? _greyed(context) : null,
+                onPressed: valid ? () => _press('BUY') : null,
                 child: const Text('Buy'),
               ),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: OutlinedButton(
-                onPressed: valid ? () => _submit('SELL') : null,
+                style: _over('SELL') ? _greyed(context) : null,
+                onPressed: valid ? () => _press('SELL') : null,
                 child: const Text('Sell / Short'),
               ),
             ),
@@ -173,4 +208,17 @@ class _OrderTicketState extends State<OrderTicket> {
       ],
     );
   }
+}
+
+/// Looks disabled but stays tappable: a tap explains the limit.
+ButtonStyle _greyed(BuildContext context) {
+  final scheme = Theme.of(context).colorScheme;
+  return ButtonStyle(
+    backgroundColor: WidgetStatePropertyAll(
+      scheme.onSurface.withValues(alpha: 0.12),
+    ),
+    foregroundColor: WidgetStatePropertyAll(
+      scheme.onSurface.withValues(alpha: 0.38),
+    ),
+  );
 }

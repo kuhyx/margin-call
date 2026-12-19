@@ -74,7 +74,7 @@ void main() {
     // A good order and a rejected one.
     await t.tap(find.text('Buy').first);
     await t.pump();
-    expect(find.textContaining(': done'), findsOneWidget);
+    expect(find.textContaining('MARKET: '), findsOneWidget);
     await t.tap(find.text('Corporate').last);
     await t.pumpAndSettle();
     await typeInto(t, 'Initial capital', '1e15');

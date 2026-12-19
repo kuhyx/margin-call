@@ -5,6 +5,7 @@ library;
 import 'package:margin_call/engine/engine.dart';
 import 'package:margin_call/ui/controller.dart';
 import 'package:margin_call/ui/format.dart';
+import 'package:margin_call/ui/order_report.dart';
 import 'package:margin_call/ui/snapshot.dart';
 import 'package:margin_call/ui/tabs/corporate_tab.dart';
 import 'package:margin_call/ui/tabs/macro_tab.dart';
@@ -34,11 +35,7 @@ class _GameScreenState extends State<GameScreen> {
   int _tab = 0;
 
   void _run(Command c, String label) {
-    final r = widget.sim.run(c);
-    final text = switch (r) {
-      CommandOk() => '$label: done',
-      CommandErr(:final error) => '$label failed: $error',
-    };
+    final text = reportResult(label, widget.sim.run(c));
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(text)));

@@ -3,6 +3,7 @@
 library;
 
 import 'package:margin_call/engine/engine.dart';
+import 'package:margin_call/ui/order_report.dart';
 
 class InstrumentRow {
   const InstrumentRow({
@@ -13,6 +14,8 @@ class InstrumentRow {
     required this.price,
     required this.change,
     required this.held,
+    this.maxBuy = 0,
+    this.maxSell = 0,
   });
   final String id;
   final String symbol;
@@ -21,6 +24,10 @@ class InstrumentRow {
   final double price;
   final double change;
   final double held;
+
+  /// Most units the risk check lets the player buy / sell right now.
+  final double maxBuy;
+  final double maxSell;
 }
 
 class PlayerRow {
@@ -299,6 +306,8 @@ InstrumentRow _row(WorldState w, Account acct, Instrument i) {
     price: price,
     change: first != 0 ? price / first - 1 : 0,
     held: acct.positions[i.id]?.qty ?? 0,
+    maxBuy: maxOrderQty(w, acct, i.id, 'BUY'),
+    maxSell: maxOrderQty(w, acct, i.id, 'SELL'),
   );
 }
 

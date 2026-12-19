@@ -30,6 +30,8 @@ const row = InstrumentRow(
   price: 12.5,
   change: 0,
   held: 0,
+  maxBuy: 1e9,
+  maxSell: 1e9,
 );
 
 void main() {
@@ -226,6 +228,8 @@ void main() {
         price: 3,
         change: 0,
         held: 0,
+        maxBuy: 1e9,
+        maxSell: 1e9,
       );
       await t.pumpWidget(MaterialApp(home: Scaffold(body: build(other, 13))));
       expect(find.text('3.000'), findsOneWidget);
