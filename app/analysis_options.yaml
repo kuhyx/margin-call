@@ -1,0 +1,22 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    missing_required_param: error
+    unnecessary_null_comparison: error
+    dead_code: error
+  exclude:
+    - build/**
+    - test/**
+    - android/**
+    - ios/**
+    - web/**
+    - linux/**
+
+linter:
+  rules:
+    public_member_api_docs: false
