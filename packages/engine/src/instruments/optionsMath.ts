@@ -10,6 +10,7 @@ import type { Greeks, Id, OptionSeries, OptionType, Side, WorldState } from '../
 import { EngineError, emit, getAccount, nextSeq } from '../core/world';
 import { markPrice, riskFreeRate } from '../market/pricing';
 import { blackScholes, intrinsic, type BsInput } from './blackScholes';
+import { fdLog } from '../core/fdmath';
 
 export function seriesId(underlyingId: Id, type: OptionType, strike: number, expiryTick: number): Id {
   return `OPT:${underlyingId}:${type[0]}${strike}:${expiryTick}`;
@@ -190,7 +191,7 @@ export function updateRealizedVols(w: WorldState): void {
     const a = c[c.length - 1]!.close;
     const b = c[c.length - 2]!.close;
     if (a <= 0 || b <= 0) continue;
-    const r = Math.log(a / b);
+    const r = fdLog(a / b);
     const inst = r * r * TICKS_PER_YEAR;
     v.realizedVol = Math.sqrt(0.97 * v.realizedVol * v.realizedVol + 0.03 * inst);
   }

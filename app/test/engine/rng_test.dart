@@ -9,7 +9,7 @@ void main() {
     expect([for (var i = 0; i < 5; i++) nextUint32(st)], [2905136281, 2601489845, 3258652183, 2125275624, 1979073724]);
     expect(rand(st), 0.6009161393158138);
     expect(randInt(st, 3, 9), 7);
-    expect(randNormal(st), closeTo(0.2057354952126851, 1e-15));
+    expect(randNormal(st), 0.2057354952126851);
     expect(shuffleInPlace(st, [0, 1, 2, 3, 4, 5, 6, 7]), [4, 5, 2, 1, 6, 7, 3, 0]);
     expect(st.toJson(), {'a': 711408865, 'b': 901906281, 'c': 4205700624, 'd': 1990138061});
   });

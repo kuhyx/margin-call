@@ -11,6 +11,7 @@ import { TICKS_PER_DAY, TICKS_PER_YEAR } from '../core/clock';
 import { clamp } from '../core/math';
 import type { Economy, WorldState } from '../core/types';
 import { emit } from '../core/world';
+import { fdExp } from '../core/fdmath';
 
 export function taylorRate(e: Pick<Economy, 'neutralRate' | 'inflation' | 'targetInflation' | 'outputGap'>): number {
   return e.neutralRate + e.inflation + 0.5 * (e.inflation - e.targetInflation) + 0.5 * e.outputGap;
@@ -29,7 +30,7 @@ export function stepEconomyDay(w: WorldState, e: Economy): void {
   e.inflation = clamp(e.inflation + e.phillipsSlope * e.outputGap * dt + 0.15 * (e.targetInflation - e.inflation) * dt * 0.1, -0.15, 0.5);
   e.potentialGdp *= 1 + e.potentialGrowth * dt;
   e.gdp = e.potentialGdp * (1 + e.outputGap);
-  e.creditImpulse *= Math.exp(-1.5 * dt);
+  e.creditImpulse *= fdExp(-1.5 * dt);
 }
 
 /** Policy decision (daily). Peg-defense logic lives here; reserve accounting lives in fx.ts. */

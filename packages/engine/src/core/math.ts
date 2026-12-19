@@ -1,3 +1,4 @@
+import { fdExp } from './fdmath';
 export const clamp = (x: number, lo: number, hi: number): number => (x < lo ? lo : x > hi ? hi : x);
 
 export const round = (x: number, dp = 6): number => {
@@ -19,11 +20,11 @@ export function normCdf(x: number): number {
   const sign = x < 0 ? -1 : 1;
   const z = Math.abs(x) / Math.SQRT2;
   const t = 1 / (1 + p * z);
-  const y = 1 - ((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t * Math.exp(-z * z);
+  const y = 1 - ((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t * fdExp(-z * z);
   return 0.5 * (1 + sign * y);
 }
 
-export const normPdf = (x: number): number => Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+export const normPdf = (x: number): number => fdExp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
 
 export const sum = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0);
 

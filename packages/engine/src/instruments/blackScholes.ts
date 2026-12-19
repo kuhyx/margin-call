@@ -10,6 +10,7 @@
  */
 import { normCdf, normPdf } from '../core/math';
 import type { Greeks, OptionType } from '../core/types';
+import { fdExp, fdLog } from '../core/fdmath';
 
 export interface BsInput {
   type: OptionType;
@@ -45,9 +46,9 @@ export function blackScholes(inp: BsInput): Greeks {
     };
   }
   const sqrtT = Math.sqrt(T);
-  const d1 = (Math.log(S / K) + (r + 0.5 * sigma * sigma) * T) / (sigma * sqrtT);
+  const d1 = (fdLog(S / K) + (r + 0.5 * sigma * sigma) * T) / (sigma * sqrtT);
   const d2 = d1 - sigma * sqrtT;
-  const disc = Math.exp(-r * T);
+  const disc = fdExp(-r * T);
   const pdf = normPdf(d1);
   const gamma = pdf / (S * sigma * sqrtT);
   const vega = S * pdf * sqrtT;

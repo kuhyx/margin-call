@@ -1,3 +1,4 @@
+import { fdCos, fdLog } from './fdmath';
 /**
  * Deterministic, serializable PRNG (sfc32). The full state lives inside the
  * world snapshot so a saved game resumes the exact same random stream.
@@ -51,7 +52,7 @@ export function randInt(st: RngState, lo: number, hiInclusive: number): number {
 export function randNormal(st: RngState): number {
   const u = Math.max(rand(st), 1e-12);
   const v = rand(st);
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  return Math.sqrt(-2 * fdLog(u)) * fdCos(2 * Math.PI * v);
 }
 
 export function shuffleInPlace<T>(st: RngState, arr: T[]): T[] {

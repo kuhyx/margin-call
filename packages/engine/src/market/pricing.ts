@@ -18,6 +18,7 @@ import type {
 } from '../core/types';
 import { RATINGS } from '../core/types';
 import { bestAsk, bestBid } from './orderbook';
+import { fdExp, fdPow } from '../core/fdmath';
 
 /** Annual credit spread over the risk-free rate by rating. */
 export const RATING_SPREAD: Record<CreditRating, number> = {
@@ -96,8 +97,8 @@ export function bondPriceFromYield(face: number, couponRate: number, years: numb
   const y = ytm / 4;
   if (periods === 0) return face;
   let pv = 0;
-  for (let i = 1; i <= periods; i++) pv += c / (1 + y) ** i;
-  pv += face / (1 + y) ** periods;
+  for (let i = 1; i <= periods; i++) pv += c / fdPow(1 + y, i);
+  pv += face / fdPow(1 + y, periods);
   return pv;
 }
 
@@ -205,7 +206,7 @@ export function commodityFairValue(w: WorldState, fut: FutureInstrument): number
   const glut = clamp((util - 0.6) / 0.4, 0, 1);
   const spotFair = c.longRunPrice * (1 - 0.75 * glut * glut);
   const horizon = Math.max(0, fut.expiryTick - w.tick);
-  return c.longRunPrice - (c.longRunPrice - spotFair) * Math.exp(-horizon / 480);
+  return c.longRunPrice - (c.longRunPrice - spotFair) * fdExp(-horizon / 480);
 }
 
 export function storageUsed(w: WorldState, commodityId: Id): number {
@@ -225,7 +226,7 @@ export function storageUtilization(w: WorldState, commodityId: Id): number {
 /** Storage_Cost_Per_Tick = C0 + k / (1 − utilization)², utilization capped just below 1. */
 export function storageCostPerTick(c0: number, k: number, utilization: number): number {
   const u = clamp(utilization, 0, 0.999);
-  return c0 + k / (1 - u) ** 2;
+  return c0 + k / fdPow(1 - u, 2);
 }
 
 export function etfNav(w: WorldState, etf: EtfInstrument): number {
