@@ -233,6 +233,22 @@ int cancelAllForAccount(OrderBookState book, String accountId, [String? tag]) {
   return n + (sb - book.stops.length);
 }
 
+/// Cancels [acct]'s resting orders and stops in [book] except those that
+/// only shrink its position there.
+void cancelAddingOrders(OrderBookState book, Account acct) {
+  final pos = acct.positions[book.instrumentId]?.qty ?? 0.0;
+  bool keep(String accountId, String side) =>
+      accountId != acct.id || (side == 'BUY' ? pos < 0 : pos > 0);
+  for (final levels in [book.bids, book.asks]) {
+    for (var i = levels.length - 1; i >= 0; i--) {
+      final lvl = levels[i];
+      lvl.orders = lvl.orders.where((o) => keep(o.accountId, o.side)).toList();
+      if (lvl.orders.isEmpty) levels.removeAt(i);
+    }
+  }
+  book.stops = book.stops.where((o) => keep(o.accountId, o.side)).toList();
+}
+
 void clearBook(OrderBookState book) {
   book
     ..bids = []

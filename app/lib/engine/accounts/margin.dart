@@ -68,9 +68,10 @@ void checkAccount(WorldState w, Account acct) {
       acct.ownerId == w.playerEntityId ? 'critical' : 'warn',
     );
   }
-  // Pull this account's resting orders so they cannot re-lever the book.
+  // Pull this account's resting orders that would add exposure so they cannot
+  // re-lever the book; orders that shrink a position (a short's bids) stay.
   for (final b in w.books.values) {
-    cancelAllForAccount(b, acct.id);
+    cancelAddingOrders(b, acct);
   }
   final target = math.max(
     acct.margin.initialRatio,

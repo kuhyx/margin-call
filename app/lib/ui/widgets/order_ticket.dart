@@ -82,17 +82,18 @@ class _OrderTicketState extends State<OrderTicket> {
 
   String? _note;
 
-  /// Over the limit: cut the quantity to the most it can be, say so.
+  /// Over the limit: trade the most it can be (and say so).
   void _press(String side) {
     if (!_over(side)) return _submit(side);
     final m = _max(side);
-    setState(() {
-      _note = m > 0
-          ? 'You can ${side == 'BUY' ? 'buy' : 'sell'} at most ${qty(m)}. '
-                'Quantity set to ${qty(m)}.'
-          : 'You cannot ${side == 'BUY' ? 'buy' : 'sell'} any now.';
-      if (m > 0) _qty.text = jsStr(m);
-    });
+    final verb = side == 'BUY' ? 'buy' : 'sell';
+    if (m <= 0) {
+      setState(() => _note = 'You cannot $verb any now.');
+      return;
+    }
+    _qty.text = jsStr(m);
+    _submit(side);
+    setState(() => _note = 'You can $verb at most ${qty(m)}; sent ${qty(m)}.');
   }
 
   void _submit(String side) {

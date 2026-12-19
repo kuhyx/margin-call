@@ -17,10 +17,17 @@ export function stepMarketMaker(w: WorldState, a: MarketMakerState): void {
     const book = w.books[q.instrumentId];
     if (!inst || !book || inst.delisted || inst.halted) continue;
     cancelAllForAccount(book, acct.id, 'MM');
-    if (acct.status === 'LIQUIDATING') continue;
     let ttl = Infinity;
     if (inst.kind === 'FUTURE') ttl = inst.expiryTick - w.tick;
     const inv = acct.positions[inst.id]?.qty ?? 0;
+    // A margin-called MM still quotes the side that shrinks its position
+    // (a short MM keeps bidding), so the book never goes dark.
+    const called = acct.status === 'LIQUIDATING';
+    if (called && inv === 0) continue;
+    // Never quote through another participant's best price (post-only):
+    // quotes rest at the touch instead of trading into e.g. a peg floor.
+    const otherBid = bestBid(book);
+    const otherAsk = bestAsk(book);
     const last = book.lastPrice ?? inst.referencePrice;
     const anchor = q.anchor === 'NAV' && inst.kind === 'ETF' ? etfNav(w, inst) : q.anchor === 'FAIR' ? fairValue(w, inst) : last;
     let ref = q.anchor === 'LAST' ? last : last + (anchor - last) * q.fairWeight;
@@ -31,12 +38,14 @@ export function stepMarketMaker(w: WorldState, a: MarketMakerState): void {
     const withdrawing = ttl <= q.withdrawBeforeExpiry;
     for (let i = 0; i < q.levels; i++) {
       const size = q.sizePerLevel * (1 + i * 0.5);
-      const bidPx = ref - half - i * step;
-      const askPx = ref + half + i * step;
+      let bidPx = ref - half - i * step;
+      let askPx = ref + half + i * step;
+      if (otherAsk !== null) bidPx = Math.min(bidPx, otherAsk - inst.tickSize * (1 + i));
+      if (otherBid !== null) askPx = Math.max(askPx, otherBid + inst.tickSize * (1 + i));
       // Near expiry an MM without storage will not *add* long futures exposure.
-      if (inv < q.maxInventory && !(withdrawing && inv >= 0))
+      if (inv < q.maxInventory && !(withdrawing && inv >= 0) && !(called && inv > 0))
         submitOrder(w, { type: 'LIMIT', accountId: acct.id, instrumentId: inst.id, side: 'BUY', qty: size, price: bidPx, tag: 'MM' });
-      if (inv > -q.maxInventory && !(withdrawing && inv <= 0))
+      if (inv > -q.maxInventory && !(withdrawing && inv <= 0) && !(called && inv < 0))
         submitOrder(w, { type: 'LIMIT', accountId: acct.id, instrumentId: inst.id, side: 'SELL', qty: size, price: askPx, tag: 'MM' });
     }
   }

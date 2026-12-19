@@ -118,6 +118,30 @@ WorldState _build([int? seed]) {
     margin: shortMargin,
   );
   giveUnits(w, mm, eq, 100000, 20);
+  // A cash-only liquidity provider (no margin, so it can never be
+  // margin-called or short): wider quotes, but the book always has a bid.
+  final lp = addEntity(
+    w,
+    id: 'VIRTU',
+    kind: 'AGENT',
+    name: 'Cash liquidity provider',
+    economyId: _us,
+    cash: 30000000,
+  );
+  addAgent(
+    w,
+    mmAgent('MM:LP', lp, [
+      quote(
+        eq,
+        sizePerLevel: 1000,
+        levels: 4,
+        maxInventory: 150000,
+        halfSpreadBps: 150,
+        levelStepBps: 100,
+        inventorySkew: 0.05,
+      ),
+    ]),
+  );
   addAgent(
     w,
     mmAgent('MM:EQ', mm, [

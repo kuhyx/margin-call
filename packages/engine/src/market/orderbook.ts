@@ -5,7 +5,7 @@
  * Prices may be negative (physically settled futures can trade below zero).
  * Matching never invents prices: every fill happens at a resting order's price.
  */
-import type { Id, OrderBookState, OrderTag, PriceLevel, RestingOrder, Side } from '../core/types';
+import type { Account, Id, OrderBookState, OrderTag, PriceLevel, RestingOrder, Side } from '../core/types';
 
 export function createBook(instrumentId: Id): OrderBookState {
   return {
@@ -178,6 +178,20 @@ export function cancelAllForAccount(book: OrderBookState, accountId: Id, tag?: O
   const sb = book.stops.length;
   book.stops = book.stops.filter((s) => !(s.accountId === accountId && (tag === undefined || s.tag === tag)));
   return n + (sb - book.stops.length);
+}
+
+/** Cancels `acct`'s resting orders and stops in `book` except those that only shrink its position there. */
+export function cancelAddingOrders(book: OrderBookState, acct: Account): void {
+  const pos = acct.positions[book.instrumentId]?.qty ?? 0;
+  const keep = (o: { accountId: Id; side: Side }): boolean => o.accountId !== acct.id || (o.side === 'BUY' ? pos < 0 : pos > 0);
+  for (const levels of [book.bids, book.asks]) {
+    for (let i = levels.length - 1; i >= 0; i--) {
+      const lvl = levels[i] as PriceLevel;
+      lvl.orders = lvl.orders.filter(keep);
+      if (lvl.orders.length === 0) levels.splice(i, 1);
+    }
+  }
+  book.stops = book.stops.filter(keep);
 }
 
 export function clearBook(book: OrderBookState): void {

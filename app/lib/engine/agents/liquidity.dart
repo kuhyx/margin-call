@@ -22,10 +22,17 @@ void stepMarketMaker(WorldState w, MarketMakerState a) {
     final book = w.books[q.instrumentId];
     if (inst == null || book == null || inst.delisted || inst.halted) continue;
     cancelAllForAccount(book, acct.id, 'MM');
-    if (acct.status == 'LIQUIDATING') continue;
     var ttl = double.infinity;
     if (inst is FutureInstrument) ttl = (inst.expiryTick - w.tick).toDouble();
     final inv = acct.positions[inst.id]?.qty ?? 0.0;
+    // A margin-called MM still quotes the side that shrinks its position
+    // (a short MM keeps bidding), so the book never goes dark.
+    final called = acct.status == 'LIQUIDATING';
+    if (called && inv == 0) continue;
+    // Never quote through another participant's best price (post-only):
+    // quotes rest at the touch instead of trading into e.g. a peg floor.
+    final otherBid = bestBid(book);
+    final otherAsk = bestAsk(book);
     final last = book.lastPrice ?? inst.referencePrice;
     final anchor = q.anchor == 'NAV' && inst is EtfInstrument
         ? etfNav(w, inst)
@@ -49,11 +56,19 @@ void stepMarketMaker(WorldState w, MarketMakerState a) {
     final withdrawing = ttl <= q.withdrawBeforeExpiry;
     for (var i = 0; i < q.levels; i++) {
       final size = q.sizePerLevel * (1 + i * 0.5);
-      final bidPx = ref - half - i * step;
-      final askPx = ref + half + i * step;
+      var bidPx = ref - half - i * step;
+      var askPx = ref + half + i * step;
+      if (otherAsk != null) {
+        bidPx = math.min(bidPx, otherAsk - inst.tickSize * (1 + i));
+      }
+      if (otherBid != null) {
+        askPx = math.max(askPx, otherBid + inst.tickSize * (1 + i));
+      }
       // Near expiry an MM without storage will not *add* long futures
       // exposure.
-      if (inv < q.maxInventory && !(withdrawing && inv >= 0)) {
+      if (inv < q.maxInventory &&
+          !(withdrawing && inv >= 0) &&
+          !(called && inv > 0)) {
         submitOrder(
           w,
           LimitOrderRequest(
@@ -66,7 +81,9 @@ void stepMarketMaker(WorldState w, MarketMakerState a) {
           ),
         );
       }
-      if (inv > -q.maxInventory && !(withdrawing && inv <= 0)) {
+      if (inv > -q.maxInventory &&
+          !(withdrawing && inv <= 0) &&
+          !(called && inv < 0)) {
         submitOrder(
           w,
           LimitOrderRequest(

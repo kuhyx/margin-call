@@ -14,7 +14,7 @@
 import type { Account, Id, WorldState } from '../core/types';
 import { emit } from '../core/world';
 import { submitOrder } from '../market/exchange';
-import { sideLiquidity, cancelAllForAccount } from '../market/orderbook';
+import { sideLiquidity, cancelAddingOrders } from '../market/orderbook';
 import { markPrice } from '../market/pricing';
 import { tradeOption } from '../instruments/optionsMath';
 import { balanceSheet } from './valuation';
@@ -50,8 +50,9 @@ export function checkAccount(w: WorldState, acct: Account): void {
       acct.ownerId === w.playerEntityId ? 'critical' : 'warn',
     );
   }
-  // Pull this account's resting orders so they cannot re-lever the book.
-  for (const b of Object.values(w.books)) cancelAllForAccount(b, acct.id);
+  // Pull this account's resting orders that would add exposure so they cannot
+  // re-lever the book; orders that shrink a position (a short's bids) stay.
+  for (const b of Object.values(w.books)) cancelAddingOrders(b, acct);
   const target = Math.max(acct.margin.initialRatio, acct.margin.maintenanceRatio * 1.5);
   const wipeout = bs.equity <= 0;
   let toReduce = wipeout ? Number.POSITIVE_INFINITY : Math.max(0, bs.totalAssets - bs.equity / target);

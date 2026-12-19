@@ -65,7 +65,7 @@ void main() {
     expect(maxOrderQty(w, acct, 'nope', 'BUY'), 0);
   });
 
-  testWidgets('Max fills the quantity; over the limit greys and clamps', (
+  testWidgets('Max fills the quantity; over the limit sends the max', (
     t,
   ) async {
     final runs = Runs();
@@ -77,11 +77,8 @@ void main() {
     await typeInto(t, 'Quantity', '80');
     await t.tap(find.text('Buy'));
     await t.pump();
-    expect(runs.labels, isEmpty);
-    expect(find.textContaining('at most 50'), findsOneWidget);
-    await t.tap(find.text('Buy'));
-    await t.pump();
     expect(runs.labels, ['BUY 50 X MARKET']);
+    expect(find.textContaining('at most 50'), findsOneWidget);
     // Selling: maxSell is 0 here.
     await typeInto(t, 'Quantity', '5');
     await t.tap(find.text('Sell / Short'));

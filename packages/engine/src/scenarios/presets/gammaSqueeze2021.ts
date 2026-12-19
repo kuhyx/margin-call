@@ -56,6 +56,9 @@ export const gammaSqueeze2021: ScenarioDef = {
     // Exchange market maker (thin book).
     const mm = addEntity(w, { id: 'CITADEL', kind: 'AGENT', name: 'Equity market maker', economyId: US, cash: 20_000_000, margin: shortMargin });
     giveUnits(w, mm, EQ, 100_000, 20);
+    // A cash-only liquidity provider (no margin, so it can never be margin-called or short): wider quotes, but the book always has a bid.
+    const lp = addEntity(w, { id: 'VIRTU', kind: 'AGENT', name: 'Cash liquidity provider', economyId: US, cash: 30_000_000 });
+    addAgent(w, mmAgent('MM:LP', lp, [quote(EQ, { sizePerLevel: 1000, levels: 4, maxInventory: 150_000, halfSpreadBps: 150, levelStepBps: 100, inventorySkew: 0.05 })]));
     addAgent(w, mmAgent('MM:EQ', mm, [quote(EQ, { sizePerLevel: 1500, levels: 6, maxInventory: 200_000, halfSpreadBps: 20, levelStepBps: 60, inventorySkew: 0.08 })]));
 
     // Options dealer / delta hedger: writes the calls and hedges in the underlying.
