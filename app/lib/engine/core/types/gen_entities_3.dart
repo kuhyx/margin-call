@@ -2,7 +2,8 @@
 // Do not edit by hand; rerun the generator.
 // ignore_for_file: type=lint
 
-import 'package:margin_call/engine/core/types.dart';
+part of '../types.dart';
+
 class PropertyMarket {
   PropertyMarket({
     required this.economyId,
@@ -86,8 +87,12 @@ class MortgagePool {
     cumulativeDefaults: (j['cumulativeDefaults']! as num).toDouble(),
     cumulativeLosses: (j['cumulativeLosses']! as num).toDouble(),
     lastInterest: (j['lastInterest']! as num).toDouble(),
-    trancheIds: [for (final v in j['trancheIds']! as List<dynamic>) v! as String],
-    holderAccountId: j['holderAccountId'] == null ? null : j['holderAccountId']! as String,
+    trancheIds: [
+      for (final v in j['trancheIds']! as List<dynamic>) v! as String,
+    ],
+    holderAccountId: j['holderAccountId'] == null
+        ? null
+        : j['holderAccountId']! as String,
   );
 
   String id;
@@ -194,4 +199,3 @@ class CommodityState {
     'lastStorageCost': lastStorageCost,
   };
 }
-

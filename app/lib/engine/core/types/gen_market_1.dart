@@ -2,7 +2,8 @@
 // Do not edit by hand; rerun the generator.
 // ignore_for_file: type=lint
 
-import 'package:margin_call/engine/core/types.dart';
+part of '../types.dart';
+
 class RestingOrder {
   RestingOrder({
     required this.id,
@@ -72,14 +73,14 @@ class RestingOrder {
 }
 
 class PriceLevel {
-  PriceLevel({
-    required this.price,
-    required this.orders,
-  });
+  PriceLevel({required this.price, required this.orders});
 
   factory PriceLevel.fromJson(Map<String, dynamic> j) => PriceLevel(
     price: (j['price']! as num).toDouble(),
-    orders: [for (final v in j['orders']! as List<dynamic>) RestingOrder.fromJson(v! as Map<String, dynamic>)],
+    orders: [
+      for (final v in j['orders']! as List<dynamic>)
+        RestingOrder.fromJson(v! as Map<String, dynamic>),
+    ],
   );
 
   double price;
@@ -112,7 +113,9 @@ class StopOrder {
     side: j['side']! as String,
     stopPrice: (j['stopPrice']! as num).toDouble(),
     qty: (j['qty']! as num).toDouble(),
-    limitPrice: j['limitPrice'] == null ? null : (j['limitPrice']! as num).toDouble(),
+    limitPrice: j['limitPrice'] == null
+        ? null
+        : (j['limitPrice']! as num).toDouble(),
     seq: (j['seq']! as num).toInt(),
     tick: (j['tick']! as num).toInt(),
     tag: j['tag']! as String,
@@ -160,10 +163,21 @@ class OrderBookState {
 
   factory OrderBookState.fromJson(Map<String, dynamic> j) => OrderBookState(
     instrumentId: j['instrumentId']! as String,
-    bids: [for (final v in j['bids']! as List<dynamic>) PriceLevel.fromJson(v! as Map<String, dynamic>)],
-    asks: [for (final v in j['asks']! as List<dynamic>) PriceLevel.fromJson(v! as Map<String, dynamic>)],
-    stops: [for (final v in j['stops']! as List<dynamic>) StopOrder.fromJson(v! as Map<String, dynamic>)],
-    lastPrice: j['lastPrice'] == null ? null : (j['lastPrice']! as num).toDouble(),
+    bids: [
+      for (final v in j['bids']! as List<dynamic>)
+        PriceLevel.fromJson(v! as Map<String, dynamic>),
+    ],
+    asks: [
+      for (final v in j['asks']! as List<dynamic>)
+        PriceLevel.fromJson(v! as Map<String, dynamic>),
+    ],
+    stops: [
+      for (final v in j['stops']! as List<dynamic>)
+        StopOrder.fromJson(v! as Map<String, dynamic>),
+    ],
+    lastPrice: j['lastPrice'] == null
+        ? null
+        : (j['lastPrice']! as num).toDouble(),
     lastTradeTick: (j['lastTradeTick']! as num).toInt(),
     dayOpen: j['dayOpen'] == null ? null : (j['dayOpen']! as num).toDouble(),
     dayHigh: j['dayHigh'] == null ? null : (j['dayHigh']! as num).toDouble(),
@@ -325,7 +339,8 @@ class FxRegimeState {
     reserves: (j['reserves']! as num).toDouble(),
     initialReserves: (j['initialReserves']! as num).toDouble(),
     m0Supply: (j['m0Supply']! as num).toDouble(),
-    defenseTriggerReserveFraction: (j['defenseTriggerReserveFraction']! as num).toDouble(),
+    defenseTriggerReserveFraction: (j['defenseTriggerReserveFraction']! as num)
+        .toDouble(),
     defenseRate: (j['defenseRate']! as num).toDouble(),
     painThresholdOutputGap: (j['painThresholdOutputGap']! as num).toDouble(),
     maxDefenseTicks: (j['maxDefenseTicks']! as num).toInt(),
@@ -374,4 +389,3 @@ class FxRegimeState {
     'defenseClipNotional': defenseClipNotional,
   };
 }
-

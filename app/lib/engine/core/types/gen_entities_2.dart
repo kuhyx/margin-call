@@ -2,7 +2,8 @@
 // Do not edit by hand; rerun the generator.
 // ignore_for_file: type=lint
 
-import 'package:margin_call/engine/core/types.dart';
+part of '../types.dart';
+
 class BankBook {
   BankBook({
     required this.deposits,
@@ -53,6 +54,20 @@ class BankBook {
     'wholesaleFunding': wholesaleFunding,
     'callLoansFunded': callLoansFunded,
   };
+}
+
+class RatingChange {
+  RatingChange({required this.tick, required this.rating});
+
+  factory RatingChange.fromJson(Map<String, dynamic> j) => RatingChange(
+    tick: (j['tick']! as num).toInt(),
+    rating: j['rating']! as String,
+  );
+
+  int tick;
+  String rating;
+
+  Map<String, Object?> toJson() => {'tick': tick, 'rating': rating};
 }
 
 class Company {
@@ -109,13 +124,26 @@ class Company {
     taxLossCarryforward: (j['taxLossCarryforward']! as num).toDouble(),
     retainedEarnings: (j['retainedEarnings']! as num).toDouble(),
     accruals: QuarterAccruals.fromJson(j['accruals']! as Map<String, dynamic>),
-    statements: [for (final v in j['statements']! as List<dynamic>) IncomeStatement.fromJson(v! as Map<String, dynamic>)],
+    statements: [
+      for (final v in j['statements']! as List<dynamic>)
+        IncomeStatement.fromJson(v! as Map<String, dynamic>),
+    ],
     rating: j['rating']! as String,
-    ratingHistory: Map<String, dynamic>.of(j['ratingHistory']! as Map<String, dynamic>),
+    ratingHistory: [
+      for (final v in j['ratingHistory']! as List<dynamic>)
+        RatingChange.fromJson(v! as Map<String, dynamic>),
+    ],
     status: j['status']! as String,
-    bank: j['bank'] == null ? null : BankBook.fromJson(j['bank']! as Map<String, dynamic>),
-    publicFloatAccountId: j['publicFloatAccountId'] == null ? null : j['publicFloatAccountId']! as String,
-    tenderPremiumRange: [for (final v in j['tenderPremiumRange']! as List<dynamic>) (v! as num).toDouble()],
+    bank: j['bank'] == null
+        ? null
+        : BankBook.fromJson(j['bank']! as Map<String, dynamic>),
+    publicFloatAccountId: j['publicFloatAccountId'] == null
+        ? null
+        : j['publicFloatAccountId']! as String,
+    tenderPremiumRange: [
+      for (final v in j['tenderPremiumRange']! as List<dynamic>)
+        (v! as num).toDouble(),
+    ],
     covenantBreaches: (j['covenantBreaches']! as num).toInt(),
     createdByPlayer: j['createdByPlayer']! as bool,
   );
@@ -142,7 +170,7 @@ class Company {
   QuarterAccruals accruals;
   List<IncomeStatement> statements;
   String rating;
-  Map<String, dynamic> ratingHistory;
+  List<RatingChange> ratingHistory;
   String status;
   BankBook? bank;
   String? publicFloatAccountId;
@@ -173,7 +201,7 @@ class Company {
     'accruals': accruals.toJson(),
     'statements': [for (final v in statements) v.toJson()],
     'rating': rating,
-    'ratingHistory': ratingHistory,
+    'ratingHistory': [for (final v in ratingHistory) v.toJson()],
     'status': status,
     'bank': bank == null ? null : bank!.toJson(),
     'publicFloatAccountId': publicFloatAccountId,
@@ -283,7 +311,9 @@ class CdsContract {
     status: j['status']! as String,
     premiumPaid: (j['premiumPaid']! as num).toDouble(),
     payout: (j['payout']! as num).toDouble(),
-    recoveryRate: j['recoveryRate'] == null ? null : (j['recoveryRate']! as num).toDouble(),
+    recoveryRate: j['recoveryRate'] == null
+        ? null
+        : (j['recoveryRate']! as num).toDouble(),
   );
 
   String id;
@@ -340,7 +370,9 @@ class SwapContract {
     notional: (j['notional']! as num).toDouble(),
     fixedRate: (j['fixedRate']! as num).toDouble(),
     economyId: j['economyId']! as String,
-    fxInstrumentId: j['fxInstrumentId'] == null ? null : j['fxInstrumentId']! as String,
+    fxInstrumentId: j['fxInstrumentId'] == null
+        ? null
+        : j['fxInstrumentId']! as String,
     strikeRate: (j['strikeRate']! as num).toDouble(),
     startTick: (j['startTick']! as num).toInt(),
     maturityTick: (j['maturityTick']! as num).toInt(),
@@ -378,4 +410,3 @@ class SwapContract {
     'netPaidToA': netPaidToA,
   };
 }
-

@@ -2,184 +2,255 @@
 // Do not edit by hand; rerun the generator.
 // ignore_for_file: type=lint
 
-import 'package:margin_call/engine/core/types.dart';
-class WorldState {
-  WorldState({
-    required this.schemaVersion,
-    required this.scenarioId,
-    required this.scenarioName,
-    required this.startYear,
-    required this.seed,
-    required this.rng,
-    required this.tick,
+part of '../types.dart';
+
+class CommodityHedgerState extends AgentState {
+  CommodityHedgerState({
+    required super.id,
+    required super.name,
+    required super.accountId,
+    required super.active,
+    required this.role,
+    required this.commodityId,
+    required this.flowPerTick,
+    required this.hedgeRatio,
+    required this.clip,
+    required this.carryMargin,
+  });
+
+  factory CommodityHedgerState.fromJson(Map<String, dynamic> j) =>
+      CommodityHedgerState(
+        id: j['id']! as String,
+        name: j['name']! as String,
+        accountId: j['accountId']! as String,
+        active: j['active']! as bool,
+        role: j['role']! as String,
+        commodityId: j['commodityId']! as String,
+        flowPerTick: (j['flowPerTick']! as num).toInt(),
+        hedgeRatio: (j['hedgeRatio']! as num).toDouble(),
+        clip: (j['clip']! as num).toDouble(),
+        carryMargin: (j['carryMargin']! as num).toDouble(),
+      );
+
+  @override
+  String get kind => 'CommercialCommodityHedger';
+  String role;
+  String commodityId;
+  int flowPerTick;
+  double hedgeRatio;
+  double clip;
+  double carryMargin;
+
+  @override
+  Map<String, Object?> toJson() => {
+    ...super.toJson(),
+    'role': role,
+    'commodityId': commodityId,
+    'flowPerTick': flowPerTick,
+    'hedgeRatio': hedgeRatio,
+    'clip': clip,
+    'carryMargin': carryMargin,
+  };
+}
+
+class CommercialBankAIState extends AgentState {
+  CommercialBankAIState({
+    required super.id,
+    required super.name,
+    required super.accountId,
+    required super.active,
+    required this.companyId,
+    required this.callLoansBelowConfidence,
+    required this.calledMaintenanceRatio,
+    required this.loansCalled,
+    required this.fireSaleClip,
+  });
+
+  factory CommercialBankAIState.fromJson(Map<String, dynamic> j) =>
+      CommercialBankAIState(
+        id: j['id']! as String,
+        name: j['name']! as String,
+        accountId: j['accountId']! as String,
+        active: j['active']! as bool,
+        companyId: j['companyId']! as String,
+        callLoansBelowConfidence: (j['callLoansBelowConfidence']! as num)
+            .toDouble(),
+        calledMaintenanceRatio: (j['calledMaintenanceRatio']! as num)
+            .toDouble(),
+        loansCalled: j['loansCalled']! as bool,
+        fireSaleClip: (j['fireSaleClip']! as num).toDouble(),
+      );
+
+  @override
+  String get kind => 'CommercialBankAI';
+  String companyId;
+  double callLoansBelowConfidence;
+  double calledMaintenanceRatio;
+  bool loansCalled;
+  double fireSaleClip;
+
+  @override
+  Map<String, Object?> toJson() => {
+    ...super.toJson(),
+    'companyId': companyId,
+    'callLoansBelowConfidence': callLoansBelowConfidence,
+    'calledMaintenanceRatio': calledMaintenanceRatio,
+    'loansCalled': loansCalled,
+    'fireSaleClip': fireSaleClip,
+  };
+}
+
+class CentralBankDeskState extends AgentState {
+  CentralBankDeskState({
+    required super.id,
+    required super.name,
+    required super.accountId,
+    required super.active,
+    required this.economyId,
+  });
+
+  factory CentralBankDeskState.fromJson(Map<String, dynamic> j) =>
+      CentralBankDeskState(
+        id: j['id']! as String,
+        name: j['name']! as String,
+        accountId: j['accountId']! as String,
+        active: j['active']! as bool,
+        economyId: j['economyId']! as String,
+      );
+
+  @override
+  String get kind => 'CentralBankDesk';
+  String economyId;
+
+  @override
+  Map<String, Object?> toJson() => {...super.toJson(), 'economyId': economyId};
+}
+
+class SimEvent {
+  SimEvent({
     required this.seq,
-    required this.durationTicks,
-    required this.numeraire,
-    required this.playerEntityId,
-    required this.economies,
-    required this.instruments,
-    required this.books,
-    required this.options,
-    required this.vols,
-    required this.accounts,
-    required this.entities,
-    required this.companies,
-    required this.loans,
-    required this.cds,
-    required this.swaps,
-    required this.propertyMarkets,
-    required this.mortgagePools,
-    required this.commodities,
-    required this.agents,
-    required this.timeline,
-    required this.recentFills,
-    required this.candles,
-    required this.events,
-    required this.counters,
-    required this.systemAccountId,
-    required this.config,
+    required this.tick,
+    required this.type,
+    required this.severity,
+    required this.headline,
+    required this.data,
   });
 
-  factory WorldState.fromJson(Map<String, dynamic> j) => WorldState(
-    schemaVersion: (j['schemaVersion']! as num).toInt(),
-    scenarioId: j['scenarioId']! as String,
-    scenarioName: j['scenarioName']! as String,
-    startYear: (j['startYear']! as num).toInt(),
-    seed: (j['seed']! as num).toInt(),
-    rng: RngState.fromJson(j['rng']! as Map<String, dynamic>),
-    tick: (j['tick']! as num).toInt(),
+  factory SimEvent.fromJson(Map<String, dynamic> j) => SimEvent(
     seq: (j['seq']! as num).toInt(),
-    durationTicks: (j['durationTicks']! as num).toInt(),
-    numeraire: j['numeraire']! as String,
-    playerEntityId: j['playerEntityId']! as String,
-    economies: (j['economies']! as Map<String, dynamic>).map((k, v) => MapEntry(k, Economy.fromJson(v! as Map<String, dynamic>))),
-    instruments: (j['instruments']! as Map<String, dynamic>).map((k, v) => MapEntry(k, Instrument.fromJson(v! as Map<String, dynamic>))),
-    books: (j['books']! as Map<String, dynamic>).map((k, v) => MapEntry(k, OrderBookState.fromJson(v! as Map<String, dynamic>))),
-    options: (j['options']! as Map<String, dynamic>).map((k, v) => MapEntry(k, OptionSeries.fromJson(v! as Map<String, dynamic>))),
-    vols: (j['vols']! as Map<String, dynamic>).map((k, v) => MapEntry(k, VolState.fromJson(v! as Map<String, dynamic>))),
-    accounts: (j['accounts']! as Map<String, dynamic>).map((k, v) => MapEntry(k, Account.fromJson(v! as Map<String, dynamic>))),
-    entities: (j['entities']! as Map<String, dynamic>).map((k, v) => MapEntry(k, Entity.fromJson(v! as Map<String, dynamic>))),
-    companies: (j['companies']! as Map<String, dynamic>).map((k, v) => MapEntry(k, Company.fromJson(v! as Map<String, dynamic>))),
-    loans: (j['loans']! as Map<String, dynamic>).map((k, v) => MapEntry(k, Loan.fromJson(v! as Map<String, dynamic>))),
-    cds: (j['cds']! as Map<String, dynamic>).map((k, v) => MapEntry(k, CdsContract.fromJson(v! as Map<String, dynamic>))),
-    swaps: (j['swaps']! as Map<String, dynamic>).map((k, v) => MapEntry(k, SwapContract.fromJson(v! as Map<String, dynamic>))),
-    propertyMarkets: (j['propertyMarkets']! as Map<String, dynamic>).map((k, v) => MapEntry(k, PropertyMarket.fromJson(v! as Map<String, dynamic>))),
-    mortgagePools: (j['mortgagePools']! as Map<String, dynamic>).map((k, v) => MapEntry(k, MortgagePool.fromJson(v! as Map<String, dynamic>))),
-    commodities: (j['commodities']! as Map<String, dynamic>).map((k, v) => MapEntry(k, CommodityState.fromJson(v! as Map<String, dynamic>))),
-    agents: [for (final v in j['agents']! as List<dynamic>) AgentState.fromJson(v! as Map<String, dynamic>)],
-    timeline: [for (final v in j['timeline']! as List<dynamic>) TimelineEvent.fromJson(v! as Map<String, dynamic>)],
-    recentFills: [for (final v in j['recentFills']! as List<dynamic>) Fill.fromJson(v! as Map<String, dynamic>)],
-    candles: (j['candles']! as Map<String, dynamic>).map((k, v) => MapEntry(k, [for (final v in v! as List<dynamic>) Candle.fromJson(v! as Map<String, dynamic>)])),
-    events: [for (final v in j['events']! as List<dynamic>) SimEvent.fromJson(v! as Map<String, dynamic>)],
-    counters: WorldCounters.fromJson(j['counters']! as Map<String, dynamic>),
-    systemAccountId: j['systemAccountId']! as String,
-    config: WorldConfig.fromJson(j['config']! as Map<String, dynamic>),
+    tick: (j['tick']! as num).toInt(),
+    type: j['type']! as String,
+    severity: j['severity']! as String,
+    headline: j['headline']! as String,
+    data: Map<String, Object?>.of(j['data']! as Map<String, dynamic>),
   );
 
-  int schemaVersion;
-  String scenarioId;
-  String scenarioName;
-  int startYear;
-  int seed;
-  RngState rng;
-  int tick;
   int seq;
-  int durationTicks;
-  String numeraire;
-  String playerEntityId;
-  Map<String, Economy> economies;
-  Map<String, Instrument> instruments;
-  Map<String, OrderBookState> books;
-  Map<String, OptionSeries> options;
-  Map<String, VolState> vols;
-  Map<String, Account> accounts;
-  Map<String, Entity> entities;
-  Map<String, Company> companies;
-  Map<String, Loan> loans;
-  Map<String, CdsContract> cds;
-  Map<String, SwapContract> swaps;
-  Map<String, PropertyMarket> propertyMarkets;
-  Map<String, MortgagePool> mortgagePools;
-  Map<String, CommodityState> commodities;
-  List<AgentState> agents;
-  List<TimelineEvent> timeline;
-  List<Fill> recentFills;
-  Map<String, List<Candle>> candles;
-  List<SimEvent> events;
-  WorldCounters counters;
-  String systemAccountId;
-  WorldConfig config;
+  int tick;
+  String type;
+  String severity;
+  String headline;
+  Map<String, Object?> data;
 
   Map<String, Object?> toJson() => {
-    'schemaVersion': schemaVersion,
-    'scenarioId': scenarioId,
-    'scenarioName': scenarioName,
-    'startYear': startYear,
-    'seed': seed,
-    'rng': rng.toJson(),
-    'tick': tick,
     'seq': seq,
-    'durationTicks': durationTicks,
-    'numeraire': numeraire,
-    'playerEntityId': playerEntityId,
-    'economies': economies.map((k, v) => MapEntry(k, v.toJson())),
-    'instruments': instruments.map((k, v) => MapEntry(k, v.toJson())),
-    'books': books.map((k, v) => MapEntry(k, v.toJson())),
-    'options': options.map((k, v) => MapEntry(k, v.toJson())),
-    'vols': vols.map((k, v) => MapEntry(k, v.toJson())),
-    'accounts': accounts.map((k, v) => MapEntry(k, v.toJson())),
-    'entities': entities.map((k, v) => MapEntry(k, v.toJson())),
-    'companies': companies.map((k, v) => MapEntry(k, v.toJson())),
-    'loans': loans.map((k, v) => MapEntry(k, v.toJson())),
-    'cds': cds.map((k, v) => MapEntry(k, v.toJson())),
-    'swaps': swaps.map((k, v) => MapEntry(k, v.toJson())),
-    'propertyMarkets': propertyMarkets.map((k, v) => MapEntry(k, v.toJson())),
-    'mortgagePools': mortgagePools.map((k, v) => MapEntry(k, v.toJson())),
-    'commodities': commodities.map((k, v) => MapEntry(k, v.toJson())),
-    'agents': [for (final v in agents) v.toJson()],
-    'timeline': [for (final v in timeline) v.toJson()],
-    'recentFills': [for (final v in recentFills) v.toJson()],
-    'candles': candles.map((k, v) => MapEntry(k, [for (final v in v) v.toJson()])),
-    'events': [for (final v in events) v.toJson()],
-    'counters': counters.toJson(),
-    'systemAccountId': systemAccountId,
-    'config': config.toJson(),
+    'tick': tick,
+    'type': type,
+    'severity': severity,
+    'headline': headline,
+    'data': data,
   };
 }
 
-class WorldConfig {
-  WorldConfig({
-    required this.borrowFeeDivisor,
-    required this.equityRiskPremium,
-    required this.maxEvents,
-    required this.maxCandles,
-    required this.maxRecentFills,
-    required this.depositSpread,
+class TimelineEvent {
+  TimelineEvent({
+    required this.tick,
+    required this.action,
+    this.headline,
+    required this.fired,
   });
 
-  factory WorldConfig.fromJson(Map<String, dynamic> j) => WorldConfig(
-    borrowFeeDivisor: (j['borrowFeeDivisor']! as num).toInt(),
-    equityRiskPremium: (j['equityRiskPremium']! as num).toDouble(),
-    maxEvents: (j['maxEvents']! as num).toInt(),
-    maxCandles: (j['maxCandles']! as num).toInt(),
-    maxRecentFills: (j['maxRecentFills']! as num).toInt(),
-    depositSpread: (j['depositSpread']! as num).toDouble(),
+  factory TimelineEvent.fromJson(Map<String, dynamic> j) => TimelineEvent(
+    tick: (j['tick']! as num).toInt(),
+    action: TimelineAction.fromJson(j['action']! as Map<String, dynamic>),
+    headline: j['headline'] == null ? null : j['headline']! as String,
+    fired: j['fired']! as bool,
   );
 
-  int borrowFeeDivisor;
-  double equityRiskPremium;
-  int maxEvents;
-  int maxCandles;
-  int maxRecentFills;
-  double depositSpread;
+  int tick;
+  TimelineAction action;
+  String? headline;
+  bool fired;
 
   Map<String, Object?> toJson() => {
-    'borrowFeeDivisor': borrowFeeDivisor,
-    'equityRiskPremium': equityRiskPremium,
-    'maxEvents': maxEvents,
-    'maxCandles': maxCandles,
-    'maxRecentFills': maxRecentFills,
-    'depositSpread': depositSpread,
+    'tick': tick,
+    'action': action.toJson(),
+    'headline': headline,
+    'fired': fired,
   };
 }
 
+class WorldCounters {
+  WorldCounters({
+    required this.marginCalls,
+    required this.forcedLiquidations,
+    required this.forcedLiquidationNotional,
+    required this.pegSnaps,
+    required this.cdsPayouts,
+    required this.cdsPayoutNotional,
+    required this.bankruptcies,
+    required this.bankRuns,
+    required this.negativePriceTrades,
+    required this.deliveryPenalties,
+    required this.hedgeSharesBought,
+    required this.ratingDowngrades,
+    required this.mortgageDefaults,
+  });
+
+  factory WorldCounters.fromJson(Map<String, dynamic> j) => WorldCounters(
+    marginCalls: (j['marginCalls']! as num).toInt(),
+    forcedLiquidations: (j['forcedLiquidations']! as num).toInt(),
+    forcedLiquidationNotional: (j['forcedLiquidationNotional']! as num)
+        .toDouble(),
+    pegSnaps: (j['pegSnaps']! as num).toInt(),
+    cdsPayouts: (j['cdsPayouts']! as num).toInt(),
+    cdsPayoutNotional: (j['cdsPayoutNotional']! as num).toDouble(),
+    bankruptcies: (j['bankruptcies']! as num).toInt(),
+    bankRuns: (j['bankRuns']! as num).toInt(),
+    negativePriceTrades: (j['negativePriceTrades']! as num).toInt(),
+    deliveryPenalties: (j['deliveryPenalties']! as num).toInt(),
+    hedgeSharesBought: (j['hedgeSharesBought']! as num).toDouble(),
+    ratingDowngrades: (j['ratingDowngrades']! as num).toInt(),
+    mortgageDefaults: (j['mortgageDefaults']! as num).toDouble(),
+  );
+
+  int marginCalls;
+  int forcedLiquidations;
+  double forcedLiquidationNotional;
+  int pegSnaps;
+  int cdsPayouts;
+  double cdsPayoutNotional;
+  int bankruptcies;
+  int bankRuns;
+  int negativePriceTrades;
+  int deliveryPenalties;
+  double hedgeSharesBought;
+  int ratingDowngrades;
+  double mortgageDefaults;
+
+  Map<String, Object?> toJson() => {
+    'marginCalls': marginCalls,
+    'forcedLiquidations': forcedLiquidations,
+    'forcedLiquidationNotional': forcedLiquidationNotional,
+    'pegSnaps': pegSnaps,
+    'cdsPayouts': cdsPayouts,
+    'cdsPayoutNotional': cdsPayoutNotional,
+    'bankruptcies': bankruptcies,
+    'bankRuns': bankRuns,
+    'negativePriceTrades': negativePriceTrades,
+    'deliveryPenalties': deliveryPenalties,
+    'hedgeSharesBought': hedgeSharesBought,
+    'ratingDowngrades': ratingDowngrades,
+    'mortgageDefaults': mortgageDefaults,
+  };
+}

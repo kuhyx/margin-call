@@ -2,7 +2,8 @@
 // Do not edit by hand; rerun the generator.
 // ignore_for_file: type=lint
 
-import 'package:margin_call/engine/core/types.dart';
+part of '../types.dart';
+
 class Economy {
   Economy({
     required this.id,
@@ -57,7 +58,9 @@ class Economy {
     phillipsSlope: (j['phillipsSlope']! as num).toDouble(),
     gapPersistence: (j['gapPersistence']! as num).toDouble(),
     mortgageRate: (j['mortgageRate']! as num).toDouble(),
-    fx: j['fx'] == null ? null : FxRegimeState.fromJson(j['fx']! as Map<String, dynamic>),
+    fx: j['fx'] == null
+        ? null
+        : FxRegimeState.fromJson(j['fx']! as Map<String, dynamic>),
     centralBankAccountId: j['centralBankAccountId']! as String,
     sovereignRating: j['sovereignRating']! as String,
   );
@@ -119,15 +122,225 @@ class Economy {
   };
 }
 
-class Covenants {
-  Covenants({
-    this.maxDebtToEbitda,
-    this.minInterestCoverage,
+sealed class Instrument {
+  Instrument({
+    required this.id,
+    required this.symbol,
+    required this.name,
+    required this.economyId,
+    required this.tickSize,
+    required this.multiplier,
+    required this.listed,
+    required this.shortable,
+    required this.borrowSpread,
+    required this.maxShortInterest,
+    required this.shortInterest,
+    required this.referencePrice,
+    required this.halted,
+    required this.delisted,
   });
 
+  factory Instrument.fromJson(Map<String, dynamic> j) => switch (j['kind']) {
+    'EQUITY' => EquityInstrument.fromJson(j),
+    'PREFERRED' => PreferredInstrument.fromJson(j),
+    'BOND' => BondInstrument.fromJson(j),
+    'FUTURE' => FutureInstrument.fromJson(j),
+    'FX_SPOT' => FxSpotInstrument.fromJson(j),
+    'MBS' => MbsInstrument.fromJson(j),
+    'ETF' => EtfInstrument.fromJson(j),
+    final Object? other => throw ArgumentError.value(other, 'kind'),
+  };
+
+  String get kind;
+  String id;
+  String symbol;
+  String name;
+  String economyId;
+  double tickSize;
+  double multiplier;
+  bool listed;
+  bool shortable;
+  double borrowSpread;
+  double maxShortInterest;
+  double shortInterest;
+  double referencePrice;
+  bool halted;
+  bool delisted;
+
+  Map<String, Object?> toJson() => {
+    'kind': kind,
+    'id': id,
+    'symbol': symbol,
+    'name': name,
+    'economyId': economyId,
+    'tickSize': tickSize,
+    'multiplier': multiplier,
+    'listed': listed,
+    'shortable': shortable,
+    'borrowSpread': borrowSpread,
+    'maxShortInterest': maxShortInterest,
+    'shortInterest': shortInterest,
+    'referencePrice': referencePrice,
+    'halted': halted,
+    'delisted': delisted,
+  };
+}
+
+class EquityInstrument extends Instrument {
+  EquityInstrument({
+    required super.id,
+    required super.symbol,
+    required super.name,
+    required super.economyId,
+    required super.tickSize,
+    required super.multiplier,
+    required super.listed,
+    required super.shortable,
+    required super.borrowSpread,
+    required super.maxShortInterest,
+    required super.shortInterest,
+    required super.referencePrice,
+    required super.halted,
+    required super.delisted,
+    required this.companyId,
+    required this.sharesOutstanding,
+    required this.floatShares,
+  });
+
+  factory EquityInstrument.fromJson(Map<String, dynamic> j) => EquityInstrument(
+    id: j['id']! as String,
+    symbol: j['symbol']! as String,
+    name: j['name']! as String,
+    economyId: j['economyId']! as String,
+    tickSize: (j['tickSize']! as num).toDouble(),
+    multiplier: (j['multiplier']! as num).toDouble(),
+    listed: j['listed']! as bool,
+    shortable: j['shortable']! as bool,
+    borrowSpread: (j['borrowSpread']! as num).toDouble(),
+    maxShortInterest: (j['maxShortInterest']! as num).toDouble(),
+    shortInterest: (j['shortInterest']! as num).toDouble(),
+    referencePrice: (j['referencePrice']! as num).toDouble(),
+    halted: j['halted']! as bool,
+    delisted: j['delisted']! as bool,
+    companyId: j['companyId']! as String,
+    sharesOutstanding: (j['sharesOutstanding']! as num).toDouble(),
+    floatShares: (j['floatShares']! as num).toDouble(),
+  );
+
+  @override
+  String get kind => 'EQUITY';
+  String companyId;
+  double sharesOutstanding;
+  double floatShares;
+
+  @override
+  Map<String, Object?> toJson() => {
+    ...super.toJson(),
+    'companyId': companyId,
+    'sharesOutstanding': sharesOutstanding,
+    'floatShares': floatShares,
+  };
+}
+
+class ConvertibleTerms {
+  ConvertibleTerms({required this.commonPerPreferred});
+
+  factory ConvertibleTerms.fromJson(Map<String, dynamic> j) => ConvertibleTerms(
+    commonPerPreferred: (j['commonPerPreferred']! as num).toDouble(),
+  );
+
+  double commonPerPreferred;
+
+  Map<String, Object?> toJson() => {'commonPerPreferred': commonPerPreferred};
+}
+
+class PreferredInstrument extends Instrument {
+  PreferredInstrument({
+    required super.id,
+    required super.symbol,
+    required super.name,
+    required super.economyId,
+    required super.tickSize,
+    required super.multiplier,
+    required super.listed,
+    required super.shortable,
+    required super.borrowSpread,
+    required super.maxShortInterest,
+    required super.shortInterest,
+    required super.referencePrice,
+    required super.halted,
+    required super.delisted,
+    required this.companyId,
+    required this.sharesOutstanding,
+    required this.par,
+    required this.fixedDividend,
+    required this.voting,
+    this.convertible,
+    required this.cumulativeArrears,
+  });
+
+  factory PreferredInstrument.fromJson(Map<String, dynamic> j) =>
+      PreferredInstrument(
+        id: j['id']! as String,
+        symbol: j['symbol']! as String,
+        name: j['name']! as String,
+        economyId: j['economyId']! as String,
+        tickSize: (j['tickSize']! as num).toDouble(),
+        multiplier: (j['multiplier']! as num).toDouble(),
+        listed: j['listed']! as bool,
+        shortable: j['shortable']! as bool,
+        borrowSpread: (j['borrowSpread']! as num).toDouble(),
+        maxShortInterest: (j['maxShortInterest']! as num).toDouble(),
+        shortInterest: (j['shortInterest']! as num).toDouble(),
+        referencePrice: (j['referencePrice']! as num).toDouble(),
+        halted: j['halted']! as bool,
+        delisted: j['delisted']! as bool,
+        companyId: j['companyId']! as String,
+        sharesOutstanding: (j['sharesOutstanding']! as num).toDouble(),
+        par: (j['par']! as num).toDouble(),
+        fixedDividend: (j['fixedDividend']! as num).toDouble(),
+        voting: j['voting']! as bool,
+        convertible: j['convertible'] == null
+            ? null
+            : ConvertibleTerms.fromJson(
+                j['convertible']! as Map<String, dynamic>,
+              ),
+        cumulativeArrears: (j['cumulativeArrears']! as num).toDouble(),
+      );
+
+  @override
+  String get kind => 'PREFERRED';
+  String companyId;
+  double sharesOutstanding;
+  double par;
+  double fixedDividend;
+  bool voting;
+  ConvertibleTerms? convertible;
+  double cumulativeArrears;
+
+  @override
+  Map<String, Object?> toJson() => {
+    ...super.toJson(),
+    'companyId': companyId,
+    'sharesOutstanding': sharesOutstanding,
+    'par': par,
+    'fixedDividend': fixedDividend,
+    'voting': voting,
+    'convertible': convertible == null ? null : convertible!.toJson(),
+    'cumulativeArrears': cumulativeArrears,
+  };
+}
+
+class Covenants {
+  Covenants({this.maxDebtToEbitda, this.minInterestCoverage});
+
   factory Covenants.fromJson(Map<String, dynamic> j) => Covenants(
-    maxDebtToEbitda: j['maxDebtToEbitda'] == null ? null : (j['maxDebtToEbitda']! as num).toDouble(),
-    minInterestCoverage: j['minInterestCoverage'] == null ? null : (j['minInterestCoverage']! as num).toDouble(),
+    maxDebtToEbitda: j['maxDebtToEbitda'] == null
+        ? null
+        : (j['maxDebtToEbitda']! as num).toDouble(),
+    minInterestCoverage: j['minInterestCoverage'] == null
+        ? null
+        : (j['minInterestCoverage']! as num).toDouble(),
   );
 
   double? maxDebtToEbitda;
@@ -138,120 +351,3 @@ class Covenants {
     'minInterestCoverage': minInterestCoverage,
   };
 }
-
-class OptionSeries {
-  OptionSeries({
-    required this.id,
-    required this.underlyingId,
-    required this.type,
-    required this.strike,
-    required this.expiryTick,
-    required this.multiplier,
-    required this.openInterest,
-    required this.expired,
-  });
-
-  factory OptionSeries.fromJson(Map<String, dynamic> j) => OptionSeries(
-    id: j['id']! as String,
-    underlyingId: j['underlyingId']! as String,
-    type: j['type']! as String,
-    strike: (j['strike']! as num).toDouble(),
-    expiryTick: (j['expiryTick']! as num).toInt(),
-    multiplier: (j['multiplier']! as num).toDouble(),
-    openInterest: (j['openInterest']! as num).toDouble(),
-    expired: j['expired']! as bool,
-  );
-
-  String id;
-  String underlyingId;
-  String type;
-  double strike;
-  int expiryTick;
-  double multiplier;
-  double openInterest;
-  bool expired;
-
-  Map<String, Object?> toJson() => {
-    'id': id,
-    'underlyingId': underlyingId,
-    'type': type,
-    'strike': strike,
-    'expiryTick': expiryTick,
-    'multiplier': multiplier,
-    'openInterest': openInterest,
-    'expired': expired,
-  };
-}
-
-class VolState {
-  VolState({
-    required this.underlyingId,
-    required this.baseVol,
-    required this.volPerContract,
-    required this.maxVol,
-    required this.halfSpreadVol,
-    required this.realizedVol,
-  });
-
-  factory VolState.fromJson(Map<String, dynamic> j) => VolState(
-    underlyingId: j['underlyingId']! as String,
-    baseVol: (j['baseVol']! as num).toDouble(),
-    volPerContract: (j['volPerContract']! as num).toDouble(),
-    maxVol: (j['maxVol']! as num).toDouble(),
-    halfSpreadVol: (j['halfSpreadVol']! as num).toDouble(),
-    realizedVol: (j['realizedVol']! as num).toDouble(),
-  );
-
-  String underlyingId;
-  double baseVol;
-  double volPerContract;
-  double maxVol;
-  double halfSpreadVol;
-  double realizedVol;
-
-  Map<String, Object?> toJson() => {
-    'underlyingId': underlyingId,
-    'baseVol': baseVol,
-    'volPerContract': volPerContract,
-    'maxVol': maxVol,
-    'halfSpreadVol': halfSpreadVol,
-    'realizedVol': realizedVol,
-  };
-}
-
-class Greeks {
-  Greeks({
-    required this.price,
-    required this.delta,
-    required this.gamma,
-    required this.theta,
-    required this.vega,
-    required this.rho,
-  });
-
-  factory Greeks.fromJson(Map<String, dynamic> j) => Greeks(
-    price: (j['price']! as num).toDouble(),
-    delta: (j['delta']! as num).toDouble(),
-    gamma: (j['gamma']! as num).toDouble(),
-    theta: (j['theta']! as num).toDouble(),
-    vega: (j['vega']! as num).toDouble(),
-    rho: (j['rho']! as num).toDouble(),
-  );
-
-  double price;
-  double delta;
-  double gamma;
-  double theta;
-  double vega;
-  double rho;
-
-  Map<String, Object?> toJson() => {
-    'price': price,
-    'delta': delta,
-    'gamma': gamma,
-    'theta': theta,
-    'vega': vega,
-    'rho': rho,
-  };
-}
-

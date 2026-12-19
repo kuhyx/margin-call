@@ -2,7 +2,42 @@
 // Do not edit by hand; rerun the generator.
 // ignore_for_file: type=lint
 
-import 'package:margin_call/engine/core/types.dart';
+part of '../types.dart';
+
+sealed class AgentState {
+  AgentState({
+    required this.id,
+    required this.name,
+    required this.accountId,
+    required this.active,
+  });
+
+  factory AgentState.fromJson(Map<String, dynamic> j) => switch (j['kind']) {
+    'MarketMaker' => MarketMakerState.fromJson(j),
+    'OptionsDeltaHedger' => OptionsDeltaHedgerState.fromJson(j),
+    'FundamentalValueFund' => FundamentalValueFundState.fromJson(j),
+    'MomentumChaser' => MomentumChaserState.fromJson(j),
+    'CommercialCommodityHedger' => CommodityHedgerState.fromJson(j),
+    'CommercialBankAI' => CommercialBankAIState.fromJson(j),
+    'CentralBankDesk' => CentralBankDeskState.fromJson(j),
+    final Object? other => throw ArgumentError.value(other, 'kind'),
+  };
+
+  String get kind;
+  String id;
+  String name;
+  String accountId;
+  bool active;
+
+  Map<String, Object?> toJson() => {
+    'kind': kind,
+    'id': id,
+    'name': name,
+    'accountId': accountId,
+    'active': active,
+  };
+}
+
 class MarketMakerQuote {
   MarketMakerQuote({
     required this.instrumentId,
@@ -59,6 +94,121 @@ class MarketMakerQuote {
   };
 }
 
+class EtfArbTarget {
+  EtfArbTarget({
+    required this.etfId,
+    required this.thresholdBps,
+    required this.maxUnitsPerTick,
+  });
+
+  factory EtfArbTarget.fromJson(Map<String, dynamic> j) => EtfArbTarget(
+    etfId: j['etfId']! as String,
+    thresholdBps: (j['thresholdBps']! as num).toDouble(),
+    maxUnitsPerTick: (j['maxUnitsPerTick']! as num).toInt(),
+  );
+
+  String etfId;
+  double thresholdBps;
+  int maxUnitsPerTick;
+
+  Map<String, Object?> toJson() => {
+    'etfId': etfId,
+    'thresholdBps': thresholdBps,
+    'maxUnitsPerTick': maxUnitsPerTick,
+  };
+}
+
+class MarketMakerState extends AgentState {
+  MarketMakerState({
+    required super.id,
+    required super.name,
+    required super.accountId,
+    required super.active,
+    required this.quotes,
+    required this.etfArb,
+  });
+
+  factory MarketMakerState.fromJson(Map<String, dynamic> j) => MarketMakerState(
+    id: j['id']! as String,
+    name: j['name']! as String,
+    accountId: j['accountId']! as String,
+    active: j['active']! as bool,
+    quotes: [
+      for (final v in j['quotes']! as List<dynamic>)
+        MarketMakerQuote.fromJson(v! as Map<String, dynamic>),
+    ],
+    etfArb: [
+      for (final v in j['etfArb']! as List<dynamic>)
+        EtfArbTarget.fromJson(v! as Map<String, dynamic>),
+    ],
+  );
+
+  @override
+  String get kind => 'MarketMaker';
+  List<MarketMakerQuote> quotes;
+  List<EtfArbTarget> etfArb;
+
+  @override
+  Map<String, Object?> toJson() => {
+    ...super.toJson(),
+    'quotes': [for (final v in quotes) v.toJson()],
+    'etfArb': [for (final v in etfArb) v.toJson()],
+  };
+}
+
+class OptionsDeltaHedgerState extends AgentState {
+  OptionsDeltaHedgerState({
+    required super.id,
+    required super.name,
+    required super.accountId,
+    required super.active,
+    required this.underlyingIds,
+    required this.rebalanceThreshold,
+    required this.maxOrderPerTick,
+    required this.lastNetDelta,
+    required this.hedgeVolumeBought,
+    required this.hedgeVolumeSold,
+  });
+
+  factory OptionsDeltaHedgerState.fromJson(Map<String, dynamic> j) =>
+      OptionsDeltaHedgerState(
+        id: j['id']! as String,
+        name: j['name']! as String,
+        accountId: j['accountId']! as String,
+        active: j['active']! as bool,
+        underlyingIds: [
+          for (final v in j['underlyingIds']! as List<dynamic>) v! as String,
+        ],
+        rebalanceThreshold: (j['rebalanceThreshold']! as num).toDouble(),
+        maxOrderPerTick: (j['maxOrderPerTick']! as num).toInt(),
+        lastNetDelta: (j['lastNetDelta']! as Map<String, dynamic>).map(
+          (k, v) => MapEntry(k, (v! as num).toDouble()),
+        ),
+        hedgeVolumeBought: (j['hedgeVolumeBought']! as num).toDouble(),
+        hedgeVolumeSold: (j['hedgeVolumeSold']! as num).toDouble(),
+      );
+
+  @override
+  String get kind => 'OptionsDeltaHedger';
+  List<String> underlyingIds;
+  double rebalanceThreshold;
+  int maxOrderPerTick;
+  Map<String, double> lastNetDelta;
+  double hedgeVolumeBought;
+  double hedgeVolumeSold;
+
+  @override
+  Map<String, Object?> toJson() => {
+    ...super.toJson(),
+    'underlyingIds': underlyingIds,
+    'rebalanceThreshold': rebalanceThreshold,
+    'maxOrderPerTick': maxOrderPerTick,
+    'lastNetDelta': lastNetDelta,
+    'hedgeVolumeBought': hedgeVolumeBought,
+    'hedgeVolumeSold': hedgeVolumeSold,
+  };
+}
+
 class ValueTarget {
   ValueTarget({
     required this.instrumentId,
@@ -111,131 +261,178 @@ class ValueTarget {
   };
 }
 
-class SimEvent {
-  SimEvent({
-    required this.seq,
-    required this.tick,
-    required this.type,
-    required this.severity,
-    required this.headline,
-    required this.data,
+class CdsStrategyLeg {
+  CdsStrategyLeg({
+    required this.referenceCompanyId,
+    required this.notional,
+    required this.maxSpreadBps,
+    required this.bought,
   });
 
-  factory SimEvent.fromJson(Map<String, dynamic> j) => SimEvent(
-    seq: (j['seq']! as num).toInt(),
-    tick: (j['tick']! as num).toInt(),
-    type: j['type']! as String,
-    severity: j['severity']! as String,
-    headline: j['headline']! as String,
-    data: Map<String, dynamic>.of(j['data']! as Map<String, dynamic>),
+  factory CdsStrategyLeg.fromJson(Map<String, dynamic> j) => CdsStrategyLeg(
+    referenceCompanyId: j['referenceCompanyId']! as String,
+    notional: (j['notional']! as num).toDouble(),
+    maxSpreadBps: (j['maxSpreadBps']! as num).toDouble(),
+    bought: j['bought']! as bool,
   );
 
-  int seq;
-  int tick;
-  String type;
-  String severity;
-  String headline;
-  Map<String, dynamic> data;
+  String referenceCompanyId;
+  double notional;
+  double maxSpreadBps;
+  bool bought;
 
   Map<String, Object?> toJson() => {
-    'seq': seq,
-    'tick': tick,
-    'type': type,
-    'severity': severity,
-    'headline': headline,
-    'data': data,
+    'referenceCompanyId': referenceCompanyId,
+    'notional': notional,
+    'maxSpreadBps': maxSpreadBps,
+    'bought': bought,
   };
 }
 
-class TimelineEvent {
-  TimelineEvent({
-    required this.tick,
-    required this.action,
-    this.headline,
-    required this.fired,
+class FundamentalValueFundState extends AgentState {
+  FundamentalValueFundState({
+    required super.id,
+    required super.name,
+    required super.accountId,
+    required super.active,
+    required this.targets,
+    required this.beliefs,
+    required this.cdsStrategy,
   });
 
-  factory TimelineEvent.fromJson(Map<String, dynamic> j) => TimelineEvent(
-    tick: (j['tick']! as num).toInt(),
-    action: TimelineAction.fromJson(j['action']! as Map<String, dynamic>),
-    headline: j['headline'] == null ? null : j['headline']! as String,
-    fired: j['fired']! as bool,
-  );
+  factory FundamentalValueFundState.fromJson(Map<String, dynamic> j) =>
+      FundamentalValueFundState(
+        id: j['id']! as String,
+        name: j['name']! as String,
+        accountId: j['accountId']! as String,
+        active: j['active']! as bool,
+        targets: [
+          for (final v in j['targets']! as List<dynamic>)
+            ValueTarget.fromJson(v! as Map<String, dynamic>),
+        ],
+        beliefs: (j['beliefs']! as Map<String, dynamic>).map(
+          (k, v) => MapEntry(k, (v! as num).toDouble()),
+        ),
+        cdsStrategy: [
+          for (final v in j['cdsStrategy']! as List<dynamic>)
+            CdsStrategyLeg.fromJson(v! as Map<String, dynamic>),
+        ],
+      );
 
-  int tick;
-  TimelineAction action;
-  String? headline;
-  bool fired;
+  @override
+  String get kind => 'FundamentalValueFund';
+  List<ValueTarget> targets;
+  Map<String, double> beliefs;
+  List<CdsStrategyLeg> cdsStrategy;
 
+  @override
   Map<String, Object?> toJson() => {
-    'tick': tick,
-    'action': action.toJson(),
-    'headline': headline,
-    'fired': fired,
+    ...super.toJson(),
+    'targets': [for (final v in targets) v.toJson()],
+    'beliefs': beliefs,
+    'cdsStrategy': [for (final v in cdsStrategy) v.toJson()],
   };
 }
 
-class WorldCounters {
-  WorldCounters({
-    required this.marginCalls,
-    required this.forcedLiquidations,
-    required this.forcedLiquidationNotional,
-    required this.pegSnaps,
-    required this.cdsPayouts,
-    required this.cdsPayoutNotional,
-    required this.bankruptcies,
-    required this.bankRuns,
-    required this.negativePriceTrades,
-    required this.deliveryPenalties,
-    required this.hedgeSharesBought,
-    required this.ratingDowngrades,
-    required this.mortgageDefaults,
+class CallBuyingPlan {
+  CallBuyingPlan({
+    required this.moneyness,
+    required this.expiryOffsetTicks,
+    required this.contractsPerTick,
+    required this.maxContracts,
   });
 
-  factory WorldCounters.fromJson(Map<String, dynamic> j) => WorldCounters(
-    marginCalls: (j['marginCalls']! as num).toInt(),
-    forcedLiquidations: (j['forcedLiquidations']! as num).toInt(),
-    forcedLiquidationNotional: (j['forcedLiquidationNotional']! as num).toDouble(),
-    pegSnaps: (j['pegSnaps']! as num).toInt(),
-    cdsPayouts: (j['cdsPayouts']! as num).toInt(),
-    cdsPayoutNotional: (j['cdsPayoutNotional']! as num).toDouble(),
-    bankruptcies: (j['bankruptcies']! as num).toInt(),
-    bankRuns: (j['bankRuns']! as num).toInt(),
-    negativePriceTrades: (j['negativePriceTrades']! as num).toInt(),
-    deliveryPenalties: (j['deliveryPenalties']! as num).toInt(),
-    hedgeSharesBought: (j['hedgeSharesBought']! as num).toDouble(),
-    ratingDowngrades: (j['ratingDowngrades']! as num).toInt(),
-    mortgageDefaults: (j['mortgageDefaults']! as num).toDouble(),
+  factory CallBuyingPlan.fromJson(Map<String, dynamic> j) => CallBuyingPlan(
+    moneyness: (j['moneyness']! as num).toDouble(),
+    expiryOffsetTicks: (j['expiryOffsetTicks']! as num).toInt(),
+    contractsPerTick: (j['contractsPerTick']! as num).toInt(),
+    maxContracts: (j['maxContracts']! as num).toDouble(),
   );
 
-  int marginCalls;
-  int forcedLiquidations;
-  double forcedLiquidationNotional;
-  int pegSnaps;
-  int cdsPayouts;
-  double cdsPayoutNotional;
-  int bankruptcies;
-  int bankRuns;
-  int negativePriceTrades;
-  int deliveryPenalties;
-  double hedgeSharesBought;
-  int ratingDowngrades;
-  double mortgageDefaults;
+  double moneyness;
+  int expiryOffsetTicks;
+  int contractsPerTick;
+  double maxContracts;
 
   Map<String, Object?> toJson() => {
-    'marginCalls': marginCalls,
-    'forcedLiquidations': forcedLiquidations,
-    'forcedLiquidationNotional': forcedLiquidationNotional,
-    'pegSnaps': pegSnaps,
-    'cdsPayouts': cdsPayouts,
-    'cdsPayoutNotional': cdsPayoutNotional,
-    'bankruptcies': bankruptcies,
-    'bankRuns': bankRuns,
-    'negativePriceTrades': negativePriceTrades,
-    'deliveryPenalties': deliveryPenalties,
-    'hedgeSharesBought': hedgeSharesBought,
-    'ratingDowngrades': ratingDowngrades,
-    'mortgageDefaults': mortgageDefaults,
+    'moneyness': moneyness,
+    'expiryOffsetTicks': expiryOffsetTicks,
+    'contractsPerTick': contractsPerTick,
+    'maxContracts': maxContracts,
   };
 }
 
+class MomentumChaserState extends AgentState {
+  MomentumChaserState({
+    required super.id,
+    required super.name,
+    required super.accountId,
+    required super.active,
+    required this.instrumentIds,
+    required this.lookbackTicks,
+    required this.entryThreshold,
+    required this.clip,
+    required this.maxPosition,
+    required this.hype,
+    required this.hypeDecayPerDay,
+    required this.trailingStop,
+    required this.allowShort,
+    this.callBuying,
+    required this.peakPrice,
+  });
+
+  factory MomentumChaserState.fromJson(Map<String, dynamic> j) =>
+      MomentumChaserState(
+        id: j['id']! as String,
+        name: j['name']! as String,
+        accountId: j['accountId']! as String,
+        active: j['active']! as bool,
+        instrumentIds: [
+          for (final v in j['instrumentIds']! as List<dynamic>) v! as String,
+        ],
+        lookbackTicks: (j['lookbackTicks']! as num).toInt(),
+        entryThreshold: (j['entryThreshold']! as num).toDouble(),
+        clip: (j['clip']! as num).toDouble(),
+        maxPosition: (j['maxPosition']! as num).toDouble(),
+        hype: (j['hype']! as num).toDouble(),
+        hypeDecayPerDay: (j['hypeDecayPerDay']! as num).toDouble(),
+        trailingStop: (j['trailingStop']! as num).toDouble(),
+        allowShort: j['allowShort']! as bool,
+        callBuying: j['callBuying'] == null
+            ? null
+            : CallBuyingPlan.fromJson(j['callBuying']! as Map<String, dynamic>),
+        peakPrice: (j['peakPrice']! as Map<String, dynamic>).map(
+          (k, v) => MapEntry(k, (v! as num).toDouble()),
+        ),
+      );
+
+  @override
+  String get kind => 'MomentumChaser';
+  List<String> instrumentIds;
+  int lookbackTicks;
+  double entryThreshold;
+  double clip;
+  double maxPosition;
+  double hype;
+  double hypeDecayPerDay;
+  double trailingStop;
+  bool allowShort;
+  CallBuyingPlan? callBuying;
+  Map<String, double> peakPrice;
+
+  @override
+  Map<String, Object?> toJson() => {
+    ...super.toJson(),
+    'instrumentIds': instrumentIds,
+    'lookbackTicks': lookbackTicks,
+    'entryThreshold': entryThreshold,
+    'clip': clip,
+    'maxPosition': maxPosition,
+    'hype': hype,
+    'hypeDecayPerDay': hypeDecayPerDay,
+    'trailingStop': trailingStop,
+    'allowShort': allowShort,
+    'callBuying': callBuying == null ? null : callBuying!.toJson(),
+    'peakPrice': peakPrice,
+  };
+}

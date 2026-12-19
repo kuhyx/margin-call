@@ -2,7 +2,8 @@
 // Do not edit by hand; rerun the generator.
 // ignore_for_file: type=lint
 
-import 'package:margin_call/engine/core/types.dart';
+part of '../types.dart';
+
 class Position {
   Position({
     required this.qty,
@@ -91,7 +92,9 @@ class MarginTerms {
     maintenanceRatio: (j['maintenanceRatio']! as num).toDouble(),
     creditSpread: (j['creditSpread']! as num).toDouble(),
     borrowSpread: (j['borrowSpread']! as num).toDouble(),
-    lenderBankCompanyId: j['lenderBankCompanyId'] == null ? null : j['lenderBankCompanyId']! as String,
+    lenderBankCompanyId: j['lenderBankCompanyId'] == null
+        ? null
+        : j['lenderBankCompanyId']! as String,
   );
 
   bool enabled;
@@ -131,7 +134,8 @@ class AccountStats {
   factory AccountStats.fromJson(Map<String, dynamic> j) => AccountStats(
     marginCalls: (j['marginCalls']! as num).toInt(),
     forcedLiquidationQty: (j['forcedLiquidationQty']! as num).toDouble(),
-    forcedLiquidationNotional: (j['forcedLiquidationNotional']! as num).toDouble(),
+    forcedLiquidationNotional: (j['forcedLiquidationNotional']! as num)
+        .toDouble(),
     borrowFeesPaid: (j['borrowFeesPaid']! as num).toDouble(),
     interestPaid: (j['interestPaid']! as num).toDouble(),
     interestEarned: (j['interestEarned']! as num).toDouble(),
@@ -198,10 +202,19 @@ class Account {
     name: j['name']! as String,
     economyId: j['economyId']! as String,
     cash: (j['cash']! as num).toDouble(),
-    positions: (j['positions']! as Map<String, dynamic>).map((k, v) => MapEntry(k, Position.fromJson(v! as Map<String, dynamic>))),
-    options: (j['options']! as Map<String, dynamic>).map((k, v) => MapEntry(k, OptionPosition.fromJson(v! as Map<String, dynamic>))),
-    storage: (j['storage']! as Map<String, dynamic>).map((k, v) => MapEntry(k, StorageLease.fromJson(v! as Map<String, dynamic>))),
-    properties: (j['properties']! as Map<String, dynamic>).map((k, v) => MapEntry(k, (v! as num).toDouble())),
+    positions: (j['positions']! as Map<String, dynamic>).map(
+      (k, v) => MapEntry(k, Position.fromJson(v! as Map<String, dynamic>)),
+    ),
+    options: (j['options']! as Map<String, dynamic>).map(
+      (k, v) =>
+          MapEntry(k, OptionPosition.fromJson(v! as Map<String, dynamic>)),
+    ),
+    storage: (j['storage']! as Map<String, dynamic>).map(
+      (k, v) => MapEntry(k, StorageLease.fromJson(v! as Map<String, dynamic>)),
+    ),
+    properties: (j['properties']! as Map<String, dynamic>).map(
+      (k, v) => MapEntry(k, (v! as num).toDouble()),
+    ),
     margin: MarginTerms.fromJson(j['margin']! as Map<String, dynamic>),
     status: j['status']! as String,
     unlimited: j['unlimited']! as bool,
@@ -414,4 +427,3 @@ class QuarterAccruals {
     'dividendsPaid': dividendsPaid,
   };
 }
-
