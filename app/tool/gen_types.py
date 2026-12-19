@@ -35,6 +35,33 @@ def parse(text: str) -> dict[str, tuple[str | None, list[tuple[str, str, bool]]]
     return out
 
 
+def dart_type(name: str, ts: str) -> str:
+    """Dart type for a TS field type (inline object types -> 'Map<String, dynamic>' for hand-fixing)."""
+    nullable = ts.endswith(' | null')
+    base = ts[:-7] if nullable else ts
+    if base in ('number',):
+        t = 'int' if is_int(name) else 'double'
+    elif base in ('string', 'Id') or re.fullmatch(r"('[^']*'\s*\|?\s*)+", base) or base in (
+            'Side', 'Jurisdiction', 'CurrencyRegime', 'CreditRating', 'OrderType', 'OrderTag', 'PolicyMode',
+            'InstrumentKind', 'Seniority', 'OptionType', 'EntityKind', 'CompanyKind', 'LoanKind', 'SwapKind',
+            'AgentKind', 'ValuationModel', 'SimEventType'):
+        t = 'String'
+    elif base == 'boolean' or base == 'false':
+        t = 'bool'
+    elif m := re.fullmatch(r'Record<(?:Id|string), (\w+)(\[\])?>', base):
+        inner = dart_type(name, m.group(1) + ('[]' if m.group(2) else ''))
+        t = f'Map<String, {inner}>'
+    elif m := re.fullmatch(r'(\w+)\[\]', base):
+        t = f'List<{dart_type(name, m.group(1))}>'
+    elif base == '[number, number]':
+        t = 'List<double>'
+    elif re.fullmatch(r'\w+', base):
+        t = base
+    else:
+        t = 'Map<String, dynamic>'  # inline object / mixed record: hand-written
+    return t + ('?' if nullable else '')
+
+
 # TODO(session 10): map tsType -> Dart type + fromJson/toJson expressions, emit classes,
 # subclass the union members (InstrumentBase/AgentBase) from hand-written bases.
 if __name__ == '__main__':
@@ -42,4 +69,5 @@ if __name__ == '__main__':
     for f in sorted(SRC.glob('*.ts')):
         defs.update(parse(f.read_text()))
     for k, (ext, fs) in defs.items():
-        print(k, ext, len(fs))
+        for f, ts, opt in fs:
+            print(f'{k}.{f}: {dart_type(f, ts)}{"?" if opt else ""}  <- {ts}')
