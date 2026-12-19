@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="margin_call"
+        android:label="MarginCall"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

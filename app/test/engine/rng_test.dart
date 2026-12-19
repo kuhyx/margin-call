@@ -6,7 +6,7 @@ void main() {
   test('matches the TypeScript sfc32 stream bit for bit', () {
     final st = seedRng(1929);
     expect(st.toJson(), {
-      'a': -348974448 & 0xFFFFFFFF,
+      'a': -348974448,
       'b': 1263972684,
       'c': 881716875,
       'd': 1990138045,

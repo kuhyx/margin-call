@@ -1,6 +1,6 @@
 {
     "name": "margin_call",
-    "short_name": "margin_call",
+    "short_name": "MarginCall",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

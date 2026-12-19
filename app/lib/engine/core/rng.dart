@@ -53,7 +53,8 @@ int nextUint32(RngState st) {
   final t = (((st.a + st.b) & _mask) + st.d) & _mask;
   st
     ..d = (st.d + 1) & _mask
-    ..a = st.b ^ (st.b >>> 9)
+    // JS `^` yields a signed int32, and the state stores it as such.
+    ..a = (st.b ^ (st.b >>> 9)).toSigned(32)
     ..b = (st.c + ((st.c << 3) & _mask)) & _mask
     ..c = (((st.c << 21) & _mask) | (st.c >>> 11)) & _mask
     ..c = (st.c + t) & _mask;
