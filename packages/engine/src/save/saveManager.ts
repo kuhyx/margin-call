@@ -2,9 +2,8 @@
  * Snapshot SaveManager. WorldState is plain JSON, so a save is the serialized
  * state plus a version and an FNV-1a checksum. Loading restores the exact RNG
  * stream, so a resumed game replays bit-identically.
+ * Browser-safe: the disk-backed FileStorage lives in ./fileStorage (import '@margin-call/engine/node').
  */
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, unlinkSync } from 'node:fs';
-import { join } from 'node:path';
 import { fnv1a } from '../core/math';
 import type { WorldState } from '../core/types';
 import { EngineError } from '../core/world';
@@ -51,33 +50,6 @@ export class MemoryStorage implements SaveStorage {
   }
   remove(slot: string): void {
     this.slots.delete(slot);
-  }
-}
-
-export class FileStorage implements SaveStorage {
-  constructor(private readonly dir: string) {
-    mkdirSync(dir, { recursive: true });
-  }
-  private path(slot: string): string {
-    if (!/^[\w.-]+$/.test(slot)) throw new EngineError('BAD_SLOT', `Invalid save slot name: ${slot}`);
-    return join(this.dir, `${slot}.mcsave.json`);
-  }
-  write(slot: string, data: string): void {
-    writeFileSync(this.path(slot), data, 'utf8');
-  }
-  read(slot: string): string | null {
-    const p = this.path(slot);
-    return existsSync(p) ? readFileSync(p, 'utf8') : null;
-  }
-  list(): string[] {
-    return readdirSync(this.dir)
-      .filter((f) => f.endsWith('.mcsave.json'))
-      .map((f) => f.slice(0, -'.mcsave.json'.length))
-      .sort();
-  }
-  remove(slot: string): void {
-    const p = this.path(slot);
-    if (existsSync(p)) unlinkSync(p);
   }
 }
 

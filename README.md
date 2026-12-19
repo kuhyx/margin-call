@@ -7,7 +7,7 @@ Luck moves no price; a trade sets each one.
 You and the AI bots send each order to the LOB.
 
 Step 1 built the engine and five crisis scenarios.
-Step 2 will add the GUI, so you can play it with the mouse.
+Step 2 built the GUI, so you play it with the mouse.
 
 ## These tools build the game
 
@@ -20,19 +20,51 @@ Step 2 will add the GUI, so you can play it with the mouse.
 | Proof | A hash of the saved world | Two runs match when the hash is the same |
 | Tests | Vitest | Fast, and it reads TypeScript as is |
 | Scripts | `tsx` | It runs a scenario with no screen |
-| GUI, Step 2 | React and Vite in `packages/gui` | Charts, book depth, option chains, firm sheets, and trees of who owns what |
+| GUI | React and Vite in `packages/gui` | Charts, book depth, option chains, firm sheets, and trees of who owns what |
 
-The GUI will need no shell at all.
+The GUI needs no shell at all.
 
 ## These steps run it
 
 | Command | What it does |
 | --- | --- |
 | `npm install` | It fetches the tools |
-| `npm test` | It tests the math, the LOB, a raid, 5 crises, and a load |
-| `npm run typecheck` | It checks the types |
+| `npm run dev` | It serves the game at `localhost:5173` |
+| `npm run build` | It checks the types and builds the game in `packages/gui/dist` |
+| `npm test` | It tests the math, the LOB, a raid, 5 crises, a load, and the GUI |
+| `npm run typecheck` | It checks the types of the engine and the GUI |
 | `npm run sim -- crash-1929` | It runs the 1929 crash and prints each goal |
 | `npm run sim -- gamma-squeeze-2021 400 42` | It runs the 2021 squeeze for 400 ticks with seed 42 |
+
+## The GUI plays the game
+
+You run `npm run dev`, then you load `localhost:5173` in the browser.
+
+1. You pick a crisis card on the first screen.
+2. You press Play to start the clock.
+3. You pick a speed from the four speed tabs.
+4. You click a stock in the market list, and its chart and book load.
+5. You click a price in the book, and it goes to the order form.
+6. You pick the kind of order: market, limit, stop, or iceberg.
+7. You press Buy, or you press Sell to sell or short.
+
+The top bar shows the date, your cash, your worth, and your margin.
+It lights each crisis goal once the world hits it.
+The side tabs hold four more views:
+
+| Tab | What you do there |
+| --- | --- |
+| Portfolio | You see each stake, close it, and take or pay back a loan |
+| Corporate | You found a firm, bid for a firm, set its pay out, or merge |
+| Options | You buy or sell calls and puts from the dealer |
+| Macro | You watch the base rate, the price trend, and the slack of each land |
+
+The news wire lists each shock and each fall in grade.
+The Save and Load box keeps games in the store of the browser.
+
+A web worker runs the engine, and the screen stays smooth at top speed.
+The worker sends a small view of the world ten times a second.
+The screen sends each move back as a plain command.
 
 ## The engine runs the world
 
@@ -187,7 +219,16 @@ packages/
       scenarios/          schema, builder, list, presets
     scripts/run-scenario.ts
     test/                 the Vitest tests
-  gui/                    Step 2: React and Vite (empty for now)
+  gui/                    @margin-call/gui (Step 2)
+    src/
+      main.tsx, App.tsx   the app shell and its tabs
+      components/         each panel on the screen
+      worker/             the web worker that hosts the engine
+      simController.ts    the play loop that the worker runs
+      snapshot.ts         the small view of the world for the screen
+      protocol.ts         the notes that pass from screen to worker
+      saves.ts            save slots in the browser store
+    test/                 the Vitest tests
 ```
 
 ## The GUI calls the engine like this
@@ -201,3 +242,6 @@ run(w, 8); // it runs one day of trades
 const depth = l2Depth(w.books['EQ:RCA']!);
 new SaveManager().save(w, 'slot1');
 ```
+
+The browser build can't use the disk.
+Node code gets `FileStorage` from `@margin-call/engine/node`.

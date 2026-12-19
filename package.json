@@ -3,10 +3,15 @@
   "private": true,
   "version": "0.1.0",
   "description": "Single-player economic/financial warfare simulation (Wall Street Raider x Capitalism Lab)",
-  "workspaces": ["packages/*"],
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "test": "npm run test -w @margin-call/engine",
-    "typecheck": "npm run typecheck -w @margin-call/engine",
+    "dev": "npm run dev -w @margin-call/gui",
+    "build": "npm run build -w @margin-call/gui",
+    "preview": "npm run preview -w @margin-call/gui",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck -w @margin-call/engine && npx tsc --noEmit -p packages/gui/tsconfig.json",
     "sim": "npm run sim -w @margin-call/engine --"
   }
 }

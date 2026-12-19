@@ -62,3 +62,10 @@ terms:
     means: "A hash turns the whole saved world to one short code."
   macro:
     means: "The macro model moves growth, the price trend, and jobs."
+  worker:
+    forms: [worker, workers]
+    means: "A web worker runs code on its own thread, so the screen stays smooth."
+  limit:
+    means: "A limit order waits in the book at your price or a price that suits you more."
+  iceberg:
+    means: "An iceberg order shows a small part of its size and hides the rest."
