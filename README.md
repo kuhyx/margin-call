@@ -28,7 +28,7 @@ The GUI needs no shell at all.
 
 | Command | What it does |
 | --- | --- |
-| `./run.sh` | It fetches the tools, serves the game, and opens it in the browser |
+| `./run.sh` | It serves the game and opens it in the browser in under a second; it fetches the tools only on the first run or when a package file changes (`REINSTALL=1` forces it) |
 | `npm install` | It fetches the tools |
 | `npm run dev` | It serves the game at `localhost:5173` |
 | `npm run build` | It checks the types and builds the game in `packages/gui/dist` |
