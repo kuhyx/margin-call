@@ -72,7 +72,9 @@ double fdExp(double xIn) {
     return 1 + x;
   }
   final t = x * x;
-  final twopk = k >= -1021 ? _make(0x3ff00000 + (k << 20), 0) : _make(0x3ff00000 + ((k + 1000) << 20), 0);
+  final twopk = k >= -1021
+      ? _make(0x3ff00000 + (k << 20), 0)
+      : _make(0x3ff00000 + ((k + 1000) << 20), 0);
   final c = x - t * (_p1 + t * (_p2 + t * (_p3 + t * (_p4 + t * _p5))));
   if (k == 0) return 1 - ((x * c) / (c - 2.0) - x);
   final y = 1 - ((lo - (x * c) / (2.0 - c)) - hi);
@@ -127,9 +129,13 @@ double fdLog(double xIn) {
   final r = t2 + t1;
   if (i > 0) {
     final hfsq = 0.5 * f * f;
-    return k == 0 ? f - (hfsq - s * (hfsq + r)) : dk * _ln2Hi - ((hfsq - (s * (hfsq + r) + dk * _ln2Lo)) - f);
+    return k == 0
+        ? f - (hfsq - s * (hfsq + r))
+        : dk * _ln2Hi - ((hfsq - (s * (hfsq + r) + dk * _ln2Lo)) - f);
   }
-  return k == 0 ? f - s * (f - r) : dk * _ln2Hi - ((s * (f - r) - dk * _ln2Lo) - f);
+  return k == 0
+      ? f - s * (f - r)
+      : dk * _ln2Hi - ((s * (f - r) - dk * _ln2Lo) - f);
 }
 
 double _kernelCos(double x, double y) {
@@ -249,7 +255,9 @@ double _cosQuadrant(int n, double y0, double y1) {
 double fdPow(double x, double y) {
   if (y == 0) return 1;
   if (x == 1) return 1;
-  if (!(x > 0) || x.isInfinite || y.isNaN || y.isInfinite) return math.pow(x, y).toDouble();
+  if (!(x > 0) || x.isInfinite || y.isNaN || y.isInfinite) {
+    return math.pow(x, y).toDouble();
+  }
   if (y == 1) return x;
   if (y == -1) return 1 / x;
   if (y == 2) return x * x;
@@ -330,7 +338,10 @@ double _powGeneral(double x, double y) {
     var tL = ax - (tH - bp);
     final sL = v * ((u - sH * tH) - sH * tL);
     var s2 = ss * ss;
-    var r = s2 * s2 * (l1 + s2 * (l2 + s2 * (l3 + s2 * (l4 + s2 * (l5 + s2 * l6)))));
+    var r =
+        s2 *
+        s2 *
+        (l1 + s2 * (l2 + s2 * (l3 + s2 * (l4 + s2 * (l5 + s2 * l6)))));
     r += sL * (sH + ss);
     s2 = sH * sH;
     tH = _withLo(3.0 + s2 + r, 0);
@@ -356,7 +367,8 @@ double _powGeneral(double x, double y) {
     if (pL + ovt > z - pH) return double.infinity;
   } else if ((j & 0x7fffffff) >= 0x4090cc00) {
     if (((j - 0xc090cc00) | i0) != 0) return 0;
-    if (pL <= z - pH) return 0; // coverage:ignore-line (needs z == -1075 exactly)
+    // Reached only when z == -1075 exactly.
+    if (pL <= z - pH) return 0; // coverage:ignore-line
   }
   final i = j & 0x7fffffff;
   var k = (i >> 20) - 0x3ff;

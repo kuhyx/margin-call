@@ -63,9 +63,11 @@ int nextUint32(RngState st) {
 /// Uniform in [0, 1).
 double rand(RngState st) => nextUint32(st) / 4294967296;
 
-double randRange(RngState st, double lo, double hi) => lo + (hi - lo) * rand(st);
+double randRange(RngState st, double lo, double hi) =>
+    lo + (hi - lo) * rand(st);
 
-int randInt(RngState st, int lo, int hiInclusive) => lo + (rand(st) * (hiInclusive - lo + 1)).floor();
+int randInt(RngState st, int lo, int hiInclusive) =>
+    lo + (rand(st) * (hiInclusive - lo + 1)).floor();
 
 /// Standard normal via Box-Muller (consumes two uniforms).
 double randNormal(RngState st) {

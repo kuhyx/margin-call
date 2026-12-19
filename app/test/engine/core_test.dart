@@ -8,15 +8,27 @@ void main() {
     expect(formatDate(1234, 1929), '1934 Q1 D05 11:00');
     expect(tickToDate(487, 2020), (year: 2022, quarter: 1, day: 1, hour: 7));
     expect([isDayStart(16), isDayStart(17)], [true, false]);
-    expect([isQuarterEnd(0), isQuarterEnd(60), isQuarterEnd(61)], [false, true, false]);
-    expect([isYearEnd(0), isYearEnd(240), isYearEnd(241)], [false, true, false]);
+    expect(
+      [isQuarterEnd(0), isQuarterEnd(60), isQuarterEnd(61)],
+      [false, true, false],
+    );
+    expect(
+      [isYearEnd(0), isYearEnd(240), isYearEnd(241)],
+      [false, true, false],
+    );
     expect(yearFractionPerTick * ticksPerYear, 1);
     expect(borrowFeeDivisor, 1920);
   });
 
   test('rounding follows JavaScript Math.round', () {
-    expect([round(2.5, 0), round(-2.5, 0), round(1.23456789), round(-0.0000005)], [3, -2, 1.234568, 0]);
-    expect([quantize(101.237, 0.05), quantize(-37.63, 0.01), quantize(0.125, 0.25)], [101.25, -37.63, 0.25]);
+    expect(
+      [round(2.5, 0), round(-2.5, 0), round(1.23456789), round(-0.0000005)],
+      [3, -2, 1.234568, 0],
+    );
+    expect(
+      [quantize(101.237, 0.05), quantize(-37.63, 0.01), quantize(0.125, 0.25)],
+      [101.25, -37.63, 0.25],
+    );
   });
 
   test('normal distribution, clamp, sum', () {
@@ -29,6 +41,9 @@ void main() {
   });
 
   test('fnv1a hashes UTF-16 code units like JavaScript', () {
-    expect([fnv1a(''), fnv1a('margin-call'), fnv1a('żółw€')], ['811c9dc5', '450acb26', '1e1e65d5']);
+    expect(
+      [fnv1a(''), fnv1a('margin-call'), fnv1a('żółw€')],
+      ['811c9dc5', '450acb26', '1e1e65d5'],
+    );
   });
 }

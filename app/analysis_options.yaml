@@ -20,3 +20,6 @@ analyzer:
 linter:
   rules:
     public_member_api_docs: false
+    # Dart 3.14 nudges toward the new primary-constructor syntax; the rest of
+    # kuhy's apps keep classic constructors.
+    unnecessary_type_name_in_constructor: false
