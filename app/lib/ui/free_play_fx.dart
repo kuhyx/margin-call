@@ -12,6 +12,10 @@ import 'package:margin_call/engine/scenarios/schema.dart';
 /// A floating major: (currency, economy name, price in home currency).
 typedef FreeMajor = (String, String, double);
 
+/// Real scale: interbank dealers quote 100M of the major a level, Ostland
+/// holds billions in reserves; the player's 1M barely shows in the book.
+const double _k = 20;
+
 /// Adds the two currencies, their dealers and the traders who move them.
 /// [scale] is the home currency's size (prices scale with it).
 void addFreeFx(
@@ -28,7 +32,7 @@ void addFreeFx(
       id: 'FX-$cur',
       name: name,
       currency: cur,
-      gdp: 20000000000,
+      gdp: 20000000000 * _k,
       baseRate: baseRate + 0.005,
       fx: _fx('FREE_FLOATING', '$cur${w.numeraire}', rate, rate, 0, 0),
     ),
@@ -40,7 +44,7 @@ void addFreeFx(
       id: 'OST',
       name: 'Ostland',
       currency: 'OSK',
-      gdp: 2000000000,
+      gdp: 2000000000 * _k,
       inflation: 0.06,
       baseRate: baseRate + 0.03,
       outputGap: -0.01,
@@ -51,8 +55,8 @@ void addFreeFx(
         'OSK${w.numeraire}',
         peg,
         peg * 0.85,
-        250e6 * scale,
-        2000000000,
+        250e6 * scale * _k,
+        2000000000 * _k,
       ),
     ),
   );
@@ -70,25 +74,25 @@ void addFreeFx(
     kind: 'AGENT',
     name: 'Interbank FX dealers',
     economyId: homeId,
-    cash: 2e9 * scale,
+    cash: 2e9 * scale * _k,
   );
-  giveUnits(w, mm, 'FX:$cur', 50000000, rate);
-  giveUnits(w, mm, 'FX:OSK', 20000000, peg);
+  giveUnits(w, mm, 'FX:$cur', 50000000 * _k, rate);
+  giveUnits(w, mm, 'FX:OSK', 20000000 * _k, peg);
   addAgent(
     w,
     mmAgent('MM:FX', mm, [
       quote(
         'FX:$cur',
-        sizePerLevel: 5000000,
-        maxInventory: 200000000,
+        sizePerLevel: 5000000 * _k,
+        maxInventory: 200000000 * _k,
         halfSpreadBps: 1,
         levelStepBps: 2,
         inventorySkew: 0.01,
       ),
       quote(
         'FX:OSK',
-        sizePerLevel: 2000000,
-        maxInventory: 400000000,
+        sizePerLevel: 2000000 * _k,
+        maxInventory: 400000000 * _k,
         halfSpreadBps: 5,
         levelStepBps: 10,
         inventorySkew: 0.15,
@@ -104,7 +108,7 @@ void addFreeFx(
     kind: 'AGENT',
     name: 'Global macro fund',
     economyId: homeId,
-    cash: 60e6 * scale,
+    cash: 60e6 * scale * _k,
     margin: credit,
   );
   addAgent(
@@ -116,20 +120,20 @@ void addFreeFx(
         fixedValue: peg * 0.85,
         beliefNoise: 0.01,
         maxPosition: 0,
-        minPosition: -640000000,
+        minPosition: -640000000 * _k,
         threshold: 0.05,
         aggressiveness: 0.01,
-        clip: 3000000,
+        clip: 3000000 * _k,
       ),
       target(
         'FX:$cur',
         model: 'FAIR',
         beliefNoise: 0.02,
-        maxPosition: 20000000,
-        minPosition: -20000000,
+        maxPosition: 20000000 * _k,
+        minPosition: -20000000 * _k,
         threshold: 0.03,
         aggressiveness: 0.05,
-        clip: 1000000,
+        clip: 1000000 * _k,
       ),
     ]),
   );
@@ -139,7 +143,7 @@ void addFreeFx(
     kind: 'AGENT',
     name: 'Currency speculators',
     economyId: homeId,
-    cash: 20e6 * scale,
+    cash: 20e6 * scale * _k,
     margin: credit,
   );
   addAgent(
@@ -150,8 +154,8 @@ void addFreeFx(
       ['FX:$cur', 'FX:OSK'],
       allowShort: true,
       entryThreshold: 0.004,
-      clip: 1000000,
-      maxPosition: 100000000,
+      clip: 1000000 * _k,
+      maxPosition: 100000000 * _k,
       lookbackTicks: 24,
       trailingStop: 0.5,
     ),

@@ -14,6 +14,10 @@ import 'package:margin_call/engine/scenarios/schema.dart';
 const String _us = 'US';
 const String _pool = 'POOL:SUB';
 
+/// Real scale: the pool, Lehman, the dealers and the bond funds are 100x what
+/// they were, so the player's \$5M trades in a market of billions.
+const double _k = 100;
+
 MbsInstrument _tranche(
   String id,
   String symbol,
@@ -73,7 +77,7 @@ WorldState _build([int? seed]) {
       name: 'United States',
       currency: 'USD',
       isNumeraire: true,
-      gdp: 1000000000,
+      gdp: 1000000000 * _k,
       inflation: 0.03,
       baseRate: 0.045,
       outputGap: 0.01,
@@ -90,7 +94,7 @@ WorldState _build([int? seed]) {
     foreclosureOverhang: 0,
     transactionCost: 0.06,
   );
-  const poolFace = 300000000.0;
+  const poolFace = 300000000.0 * _k;
   w.mortgagePools[_pool] = MortgagePool(
     id: _pool,
     name: 'Subprime 2/28 ARM pool',
@@ -126,20 +130,20 @@ WorldState _build([int? seed]) {
       ticker: 'LEH',
       kind: 'BANK',
       economyId: _us,
-      shares: 1000000,
+      shares: 1000000 * _k,
       price: 60,
-      cash: 36000000,
+      cash: 36000000 * _k,
       rating: 'A',
       bank: CompanyBankOpts(
-        deposits: 60000000,
-        wholesaleFunding: 150000000,
+        deposits: 60000000 * _k,
+        wholesaleFunding: 150000000 * _k,
         minCapitalRatio: 0.04,
         runSpeed: 0.15,
       ),
     ),
   );
-  giveUnits(w, leh.accountId, 'MBS:SNR', 1500000, 100);
-  giveUnits(w, leh.accountId, 'MBS:MEZZ', 400000, 100);
+  giveUnits(w, leh.accountId, 'MBS:SNR', 1500000 * _k, 100);
+  giveUnits(w, leh.accountId, 'MBS:MEZZ', 400000 * _k, 100);
   final aig = addCompany(
     w,
     CompanyOpts(
@@ -148,9 +152,9 @@ WorldState _build([int? seed]) {
       ticker: 'AIG',
       kind: 'INSURER',
       economyId: _us,
-      shares: 1000000,
+      shares: 1000000 * _k,
       price: 70,
-      cash: 80000000,
+      cash: 80000000 * _k,
       rating: 'AAA',
     ),
   );
@@ -177,19 +181,19 @@ WorldState _build([int? seed]) {
     kind: 'AGENT',
     name: 'Street dealers',
     economyId: _us,
-    cash: 60000000,
+    cash: 60000000 * _k,
   );
   for (final id in ['MBS:EQ', 'MBS:MEZZ', 'MBS:SNR']) {
-    giveUnits(w, mm, id, 100000, 100);
+    giveUnits(w, mm, id, 100000 * _k, 100);
   }
-  giveUnits(w, mm, leh.equityId, 200000);
-  giveUnits(w, mm, aig.equityId, 200000);
+  giveUnits(w, mm, leh.equityId, 200000 * _k);
+  giveUnits(w, mm, aig.equityId, 200000 * _k);
   MarketMakerQuote mbsQuote(String id) => quote(
     id,
     anchor: 'FAIR',
     fairWeight: 0.3,
-    sizePerLevel: 3000,
-    maxInventory: 300000,
+    sizePerLevel: 3000 * _k,
+    maxInventory: 300000 * _k,
     halfSpreadBps: 30,
     levelStepBps: 50,
   );
@@ -203,15 +207,15 @@ WorldState _build([int? seed]) {
         leh.equityId,
         anchor: 'FAIR',
         fairWeight: 0.2,
-        sizePerLevel: 2000,
-        maxInventory: 400000,
+        sizePerLevel: 2000 * _k,
+        maxInventory: 400000 * _k,
       ),
       quote(
         aig.equityId,
         anchor: 'FAIR',
         fairWeight: 0.2,
-        sizePerLevel: 2000,
-        maxInventory: 400000,
+        sizePerLevel: 2000 * _k,
+        maxInventory: 400000 * _k,
       ),
     ]),
   );
@@ -223,10 +227,10 @@ WorldState _build([int? seed]) {
     kind: 'AGENT',
     name: 'Bond fund',
     economyId: _us,
-    cash: 40000000,
+    cash: 40000000 * _k,
   );
   for (final id in ['MBS:MEZZ', 'MBS:SNR']) {
-    giveUnits(w, pim, id, 100000, 100);
+    giveUnits(w, pim, id, 100000 * _k, 100);
   }
   addAgent(
     w,
@@ -235,10 +239,10 @@ WorldState _build([int? seed]) {
         target(
           id,
           model: 'MBS',
-          maxPosition: 150000,
+          maxPosition: 150000 * _k,
           beliefNoise: 0.01,
           threshold: 0.02,
-          clip: 5000,
+          clip: 5000 * _k,
         ),
     ]),
   );
@@ -250,14 +254,14 @@ WorldState _build([int? seed]) {
     kind: 'AGENT',
     name: 'Paulson & Co',
     economyId: _us,
-    cash: 10000000,
+    cash: 10000000 * _k,
   );
   final paulson = valueAgent('VF:PAULSON', pau, []);
   if (paulson is FundamentalValueFundState) {
     paulson.cdsStrategy.add(
       CdsStrategyLeg(
         referenceCompanyId: leh.id,
-        notional: 50000000,
+        notional: 50000000 * _k,
         maxSpreadBps: 5000,
         bought: false,
       ),
@@ -272,7 +276,7 @@ WorldState _build([int? seed]) {
       leh.accountId,
       leh.id,
       callLoansBelowConfidence: 0.6,
-      fireSaleClip: 20000,
+      fireSaleClip: 20000 * _k,
     ),
   );
 

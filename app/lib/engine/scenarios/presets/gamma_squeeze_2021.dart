@@ -12,6 +12,10 @@ import 'package:margin_call/engine/scenarios/schema.dart';
 
 const String _us = 'US';
 
+/// Real scale: GameStop had ~50M shares in float, so the player's \$500K is
+/// a drop in the book; the squeeze comes from the shorts and dealers, not you.
+const double _k = 50;
+
 WorldState _build([int? seed]) {
   seed ??= 2021;
   final w = emptyWorld(
@@ -29,7 +33,7 @@ WorldState _build([int? seed]) {
       name: 'United States',
       currency: 'USD',
       isNumeraire: true,
-      gdp: 1000000000,
+      gdp: 1000000000 * _k,
       inflation: 0.014,
       baseRate: 0.001,
       outputGap: -0.02,
@@ -42,12 +46,12 @@ WorldState _build([int? seed]) {
       name: 'GameStop',
       ticker: 'GME',
       economyId: _us,
-      shares: 1000000,
-      floatShares: 1000000,
+      shares: 1000000 * _k,
+      floatShares: 1000000 * _k,
       price: 20,
-      cash: 5000000,
-      operatingAssets: 20000000,
-      revenue: 50000000,
+      cash: 5000000 * _k,
+      operatingAssets: 20000000 * _k,
+      revenue: 50000000 * _k,
       ebitdaMargin: 0.02,
       revenueGrowth: -0.05,
       maxShortInterest: 1.6,
@@ -58,7 +62,7 @@ WorldState _build([int? seed]) {
   w.vols[eq] = VolState(
     underlyingId: eq,
     baseVol: 0.8,
-    volPerContract: 0.00002,
+    volPerContract: 0.00002 / _k,
     maxVol: 4,
     halfSpreadVol: 0.05,
     realizedVol: 0.8,
@@ -90,9 +94,9 @@ WorldState _build([int? seed]) {
   // Short hedge funds: 1.4M shares short (140% of float), cash = short
   // proceeds + collateral.
   const shorts = <(String, double)>[
-    ('MELVIN', 700000),
-    ('CITRON', 400000),
-    ('MAPLE', 300000),
+    ('MELVIN', 700000 * _k),
+    ('CITRON', 400000 * _k),
+    ('MAPLE', 300000 * _k),
   ];
   for (final (id, qty) in shorts) {
     final acc = addEntity(
@@ -114,10 +118,10 @@ WorldState _build([int? seed]) {
     kind: 'AGENT',
     name: 'Equity market maker',
     economyId: _us,
-    cash: 20000000,
+    cash: 20000000 * _k,
     margin: shortMargin,
   );
-  giveUnits(w, mm, eq, 100000, 20);
+  giveUnits(w, mm, eq, 100000 * _k, 20);
   // A cash-only liquidity provider (no margin, so it can never be
   // margin-called or short): wider quotes, but the book always has a bid.
   final lp = addEntity(
@@ -126,16 +130,16 @@ WorldState _build([int? seed]) {
     kind: 'AGENT',
     name: 'Cash liquidity provider',
     economyId: _us,
-    cash: 30000000,
+    cash: 30000000 * _k,
   );
   addAgent(
     w,
     mmAgent('MM:LP', lp, [
       quote(
         eq,
-        sizePerLevel: 1000,
+        sizePerLevel: 1000 * _k,
         levels: 4,
-        maxInventory: 150000,
+        maxInventory: 150000 * _k,
         halfSpreadBps: 150,
         levelStepBps: 100,
         inventorySkew: 0.05,
@@ -147,9 +151,9 @@ WorldState _build([int? seed]) {
     mmAgent('MM:EQ', mm, [
       quote(
         eq,
-        sizePerLevel: 1500,
+        sizePerLevel: 1500 * _k,
         levels: 6,
-        maxInventory: 200000,
+        maxInventory: 200000 * _k,
         halfSpreadBps: 20,
         levelStepBps: 60,
         inventorySkew: 0.08,
@@ -165,7 +169,7 @@ WorldState _build([int? seed]) {
     kind: 'AGENT',
     name: 'Options dealer',
     economyId: _us,
-    cash: 60000000,
+    cash: 60000000 * _k,
     margin: const MarginPatch(
       initialRatio: 0.1,
       maintenanceRatio: 0.02,
@@ -174,7 +178,7 @@ WorldState _build([int? seed]) {
       lenderBankCompanyId: null,
     ),
   );
-  addAgent(w, hedgerAgent('HEDGE:DEALER', dealer, [eq], 20000));
+  addAgent(w, hedgerAgent('HEDGE:DEALER', dealer, [eq], (20000 * _k).toInt()));
 
   // Value fund believes fair ~ $18 and leans against the rally (supplies
   // shares).
@@ -184,9 +188,9 @@ WorldState _build([int? seed]) {
     kind: 'AGENT',
     name: 'Value fund',
     economyId: _us,
-    cash: 5000000,
+    cash: 5000000 * _k,
   );
-  giveUnits(w, vf, eq, 150000, 20);
+  giveUnits(w, vf, eq, 150000 * _k, 20);
   addAgent(
     w,
     valueAgent('VF:VALUE', vf, [
@@ -194,9 +198,9 @@ WorldState _build([int? seed]) {
         eq,
         model: 'FIXED',
         fixedValue: 18,
-        maxPosition: 150000,
+        maxPosition: 150000 * _k,
         minPosition: 0,
-        clip: 2000,
+        clip: 2000 * _k,
         threshold: 0.1,
       ),
     ]),
@@ -209,7 +213,7 @@ WorldState _build([int? seed]) {
     kind: 'AGENT',
     name: 'WallStreetBets',
     economyId: _us,
-    cash: 15000000,
+    cash: 15000000 * _k,
   );
   const wsbId = 'MOM:WSB';
   addAgent(
@@ -218,8 +222,8 @@ WorldState _build([int? seed]) {
       wsbId,
       wsb,
       [eq],
-      clip: 3000,
-      maxPosition: 300000,
+      clip: 3000 * _k,
+      maxPosition: 300000 * _k,
       entryThreshold: 0.01,
       trailingStop: 0.4,
       hype: 0,
@@ -227,8 +231,8 @@ WorldState _build([int? seed]) {
       callBuying: CallBuyingPlan(
         moneyness: 1.3,
         expiryOffsetTicks: 40,
-        contractsPerTick: 300,
-        maxContracts: 12000,
+        contractsPerTick: (300 * _k).toInt(),
+        maxContracts: 12000 * _k,
       ),
     ),
   );

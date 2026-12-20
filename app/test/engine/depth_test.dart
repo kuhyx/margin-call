@@ -1,0 +1,59 @@
+// Real scale everywhere: in every scenario and every free-play country, a
+// market order for the player's whole starting cash fills close to the mid
+// (a deep market barely notices one trader; crises come from the world).
+import 'package:flutter_test/flutter_test.dart';
+import 'package:margin_call/engine/core/types.dart';
+import 'package:margin_call/engine/market/exchange.dart';
+import 'package:margin_call/engine/market/orderbook.dart';
+import 'package:margin_call/engine/scenarios/builder.dart';
+import 'package:margin_call/engine/scenarios/registry.dart';
+import 'package:margin_call/engine/sim/engine.dart';
+import 'package:margin_call/ui/free_play.dart';
+
+final _worlds = <String, WorldState Function()>{
+  for (final s in scenarios) s.id: s.build,
+  for (final c in freeCountries) freePlayId(c.id): () => buildFreePlay(c),
+};
+
+void main() {
+  _worlds.forEach((id, build) {
+    for (final side in ['BUY', 'SELL']) {
+      test('$id: a $side of all the player cash barely moves any market', () {
+        final probe = build();
+        run(probe, 20);
+        final cash = probe.accounts['ACC:PLAYER']!.cash;
+        final quoted = [
+          for (final MapEntry(key: iid, value: b) in probe.books.entries)
+            if (bestBid(b) != null && bestAsk(b) != null) iid,
+        ];
+        expect(quoted, isNotEmpty);
+        for (final iid in quoted) {
+          final w = build();
+          run(w, 20);
+          final book = w.books[iid]!;
+          final mid = (bestBid(book)! + bestAsk(book)!) / 2;
+          final qty = (0.9 * cash / (mid * w.instruments[iid]!.multiplier))
+              .floor();
+          // A sell unloads a holding (some books cannot be shorted).
+          if (side == 'SELL') giveUnits(w, 'ACC:PLAYER', iid, qty.toDouble());
+          final r = submitOrder(
+            w,
+            MarketOrderRequest(
+              accountId: 'ACC:PLAYER',
+              instrumentId: iid,
+              side: side,
+              qty: qty.toDouble(),
+            ),
+          );
+          expect(
+            r.filledQty,
+            closeTo(qty, 1e-6),
+            reason: '$iid ${r.status} ${r.reason}',
+          );
+          final impact = (book.lastPrice! - mid).abs() / mid;
+          expect(impact, lessThan(0.01), reason: '$iid moved $impact');
+        }
+      });
+    }
+  });
+}

@@ -14,6 +14,10 @@ import 'package:margin_call/engine/scenarios/builder.dart';
 import 'package:margin_call/engine/scenarios/schema.dart';
 
 const String _us = 'US';
+
+/// Real scale: Cushing holds ~76M bbl and dealers quote thousands of
+/// contracts, so the player's \$2M is a few contracts in a deep book.
+const double _k = 50;
 const String _wti = 'WTI';
 const String _front = 'FUT:CLK20';
 const String _next = 'FUT:CLM20';
@@ -56,21 +60,21 @@ WorldState _build([int? seed]) {
       name: 'United States',
       currency: 'USD',
       isNumeraire: true,
-      gdp: 1000000000,
+      gdp: 1000000000 * _k,
       inflation: 0.015,
       baseRate: 0.0025,
       outputGap: -0.05,
     ),
   );
-  const capacity = 10000000.0;
+  const capacity = 10000000.0 * _k;
   w.commodities[_wti] = CommodityState(
     id: _wti,
     name: 'WTI crude (Cushing)',
     unit: 'bbl',
     maxStorageCapacity: capacity,
-    industryInventory: 8600000,
-    productionPerTick: 12000,
-    consumptionPerTick: 11000,
+    industryInventory: 8600000 * _k,
+    productionPerTick: (12000 * _k).toInt(),
+    consumptionPerTick: (11000 * _k).toInt(),
     storageC0: 0.0005,
     storageK: 0.00002,
     deliveryPenalty: 60,
@@ -123,7 +127,7 @@ WorldState _build([int? seed]) {
     kind: 'AGENT',
     name: 'Futures market makers',
     economyId: _us,
-    cash: 20000000,
+    cash: 20000000 * _k,
     margin: margin,
   );
   addAgent(
@@ -131,8 +135,8 @@ WorldState _build([int? seed]) {
     mmAgent('MM:FCM', mm, [
       quote(
         _front,
-        sizePerLevel: 20,
-        maxInventory: 400,
+        sizePerLevel: 20 * _k,
+        maxInventory: 400 * _k,
         halfSpreadBps: 25,
         levelStepBps: 60,
         inventorySkew: 0.05,
@@ -143,8 +147,8 @@ WorldState _build([int? seed]) {
       ),
       quote(
         _next,
-        sizePerLevel: 20,
-        maxInventory: 400,
+        sizePerLevel: 20 * _k,
+        maxInventory: 400 * _k,
         halfSpreadBps: 25,
         levelStepBps: 60,
         inventorySkew: 0.05,
@@ -163,10 +167,10 @@ WorldState _build([int? seed]) {
     kind: 'AGENT',
     name: 'Retail oil ETF',
     economyId: _us,
-    cash: 10000000,
+    cash: 10000000 * _k,
     margin: margin,
   );
-  giveUnits(w, etf, _front, 2500, 20);
+  giveUnits(w, etf, _front, 2500 * _k, 20);
   addAgent(
     w,
     valueAgent('VF:USO', etf, [
@@ -175,10 +179,10 @@ WorldState _build([int? seed]) {
         model: 'FIXED',
         fixedValue: 30,
         beliefNoise: 0,
-        maxPosition: 2500,
-        minPosition: 2500,
+        maxPosition: 2500 * _k,
+        minPosition: 2500 * _k,
         threshold: 0.5,
-        clip: 400,
+        clip: 400 * _k,
         aggressiveness: 0.3,
         closeBeforeExpiry: 12,
       ),
@@ -186,10 +190,10 @@ WorldState _build([int? seed]) {
         _next,
         model: 'COMMODITY',
         beliefNoise: 0.02,
-        maxPosition: 2500,
+        maxPosition: 2500 * _k,
         minPosition: 0,
         threshold: 0.05,
-        clip: 60,
+        clip: 60 * _k,
       ),
     ]),
   );
@@ -201,33 +205,39 @@ WorldState _build([int? seed]) {
     kind: 'AGENT',
     name: 'Shale producer',
     economyId: _us,
-    cash: 5000000,
+    cash: 5000000 * _k,
     margin: margin,
   );
-  leaseStorage(w, prod, _wti, 400000);
-  addAgent(w, _hedger('CH:SHALE', prod, 'PRODUCER', 1500, 20));
+  leaseStorage(w, prod, _wti, 400000 * _k);
+  addAgent(
+    w,
+    _hedger('CH:SHALE', prod, 'PRODUCER', (1500 * _k).toInt(), 20 * _k),
+  );
   final store = addEntity(
     w,
     id: 'TANKS',
     kind: 'AGENT',
     name: 'Cushing storage trader',
     economyId: _us,
-    cash: 8000000,
+    cash: 8000000 * _k,
     margin: margin,
   );
-  leaseStorage(w, store, _wti, 400000);
-  addAgent(w, _hedger('CH:TANKS', store, 'STORAGE', 0, 3));
+  leaseStorage(w, store, _wti, 400000 * _k);
+  addAgent(w, _hedger('CH:TANKS', store, 'STORAGE', 0, 3 * _k));
   final refiner = addEntity(
     w,
     id: 'REFINER',
     kind: 'AGENT',
     name: 'Refiner',
     economyId: _us,
-    cash: 5000000,
+    cash: 5000000 * _k,
     margin: margin,
   );
-  leaseStorage(w, refiner, _wti, 200000);
-  addAgent(w, _hedger('CH:REFINER', refiner, 'CONSUMER', 300, 10));
+  leaseStorage(w, refiner, _wti, 200000 * _k);
+  addAgent(
+    w,
+    _hedger('CH:REFINER', refiner, 'CONSUMER', (300 * _k).toInt(), 10 * _k),
+  );
 
   // Vulture desk with no tanks: taking delivery costs the $60/bbl penalty, so
   // a bid at -61 is the rational floor (it is paid more than the fine). It
@@ -238,7 +248,7 @@ WorldState _build([int? seed]) {
     kind: 'AGENT',
     name: 'Vulture desk',
     economyId: _us,
-    cash: 50000000,
+    cash: 50000000 * _k,
     margin: margin,
   );
   submitOrder(
@@ -247,7 +257,7 @@ WorldState _build([int? seed]) {
       accountId: vulture,
       instrumentId: _front,
       side: 'BUY',
-      qty: 5000,
+      qty: 5000 * _k,
       price: -(w.commodities[_wti]!.deliveryPenalty + 1),
       tag: 'AGENT',
     ),
@@ -256,7 +266,7 @@ WorldState _build([int? seed]) {
   schedule(
     w,
     16,
-    CommodityFlowsAction(commodityId: _wti, consumption: 4000),
+    CommodityFlowsAction(commodityId: _wti, consumption: 4000 * _k),
     'Lockdowns: jet fuel and gasoline demand collapses',
   );
   schedule(w, 24, DemandShockAction(economyId: _us, value: -0.3));

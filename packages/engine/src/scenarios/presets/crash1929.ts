@@ -7,6 +7,9 @@ import { addAgent, addCompany, addEconomy, addEntity, emptyWorld, giveUnits } fr
 import { bankAgent, mmAgent, momentumAgent, quote, schedule, target, valueAgent, type ScenarioDef } from '../schema';
 
 const US = 'US';
+/** Real scale: RCA and US Steel have ~50M shares, so the player's $1M is a
+ *  drop in the book (it was 1M shares, where $1M swept 10% of the ask side). */
+const K = 50;
 
 export const crash1929: ScenarioDef = {
   id: 'crash-1929',
@@ -22,7 +25,7 @@ export const crash1929: ScenarioDef = {
   ],
   build(seed = 1929) {
     const w = emptyWorld({ scenarioId: 'crash-1929', scenarioName: '1929 Margin Crash', startYear: 1929, seed, durationTicks: 480, numeraire: 'USD' });
-    addEconomy(w, { id: US, name: 'United States', currency: 'USD', isNumeraire: true, gdp: 100_000_000, inflation: 0.01, baseRate: 0.05, outputGap: 0.04, rateSensitivity: 0.6 });
+    addEconomy(w, { id: US, name: 'United States', currency: 'USD', isNumeraire: true, gdp: 100_000_000 * K, inflation: 0.01, baseRate: 0.05, outputGap: 0.04, rateSensitivity: 0.6 });
 
     const bank = addCompany(w, {
       id: 'BUS',
@@ -30,22 +33,22 @@ export const crash1929: ScenarioDef = {
       ticker: 'BUS',
       kind: 'BANK',
       economyId: US,
-      shares: 100_000,
+      shares: 100_000 * K,
       price: 40,
-      cash: 9_000_000,
+      cash: 9_000_000 * K,
       rating: 'A',
-      bank: { deposits: 8_000_000, minCapitalRatio: 0.06, runSpeed: 0.12 },
+      bank: { deposits: 8_000_000 * K, minCapitalRatio: 0.06, runSpeed: 0.12 },
     });
     const radio = addCompany(w, {
       id: 'RCA',
       name: 'Radio Corporation',
       ticker: 'RCA',
       economyId: US,
-      shares: 1_000_000,
+      shares: 1_000_000 * K,
       price: 160,
-      cash: 5_000_000,
-      operatingAssets: 100_000_000,
-      revenue: 100_000_000,
+      cash: 5_000_000 * K,
+      operatingAssets: 100_000_000 * K,
+      revenue: 100_000_000 * K,
       ebitdaMargin: 0.22,
       revenueGrowth: 0.02,
       gdpBeta: 2.5,
@@ -56,11 +59,11 @@ export const crash1929: ScenarioDef = {
       name: 'United States Steel',
       ticker: 'USS',
       economyId: US,
-      shares: 1_000_000,
+      shares: 1_000_000 * K,
       price: 112,
-      cash: 8_000_000,
-      operatingAssets: 120_000_000,
-      revenue: 90_000_000,
+      cash: 8_000_000 * K,
+      operatingAssets: 120_000_000 * K,
+      revenue: 90_000_000 * K,
       ebitdaMargin: 0.2,
       gdpBeta: 2,
       maxShortInterest: 0.3,
@@ -75,27 +78,27 @@ export const crash1929: ScenarioDef = {
       const acc = addEntity(w, { id: `POOL${i}`, kind: 'AGENT', name: `Speculator pool ${i + 1}`, economyId: US, cash: 0, margin });
       const tk = tickers[i % 2]!;
       const px = w.instruments[tk]!.referencePrice;
-      const qty = 3000 + 500 * i;
+      const qty = (3000 + 500 * i) * K;
       giveUnits(w, acc, tk, qty, px);
       w.accounts[acc]!.cash = -qty * px * 0.88; // 12% equity, just above the 10% initial ratio
     }
 
     // Market makers (specialists).
-    const mm = addEntity(w, { id: 'SPEC', kind: 'AGENT', name: 'NYSE Specialists', economyId: US, cash: 20_000_000 });
-    for (const tk of tickers) giveUnits(w, mm, tk, 30_000);
-    addAgent(w, mmAgent('MM:SPEC', mm, tickers.map((t) => quote(t, { sizePerLevel: 150, maxInventory: 60_000, inventorySkew: 0.04, halfSpreadBps: 15, levelStepBps: 40 }))));
+    const mm = addEntity(w, { id: 'SPEC', kind: 'AGENT', name: 'NYSE Specialists', economyId: US, cash: 20_000_000 * K });
+    for (const tk of tickers) giveUnits(w, mm, tk, 30_000 * K);
+    addAgent(w, mmAgent('MM:SPEC', mm, tickers.map((t) => quote(t, { sizePerLevel: 150 * K, maxInventory: 60_000 * K, inventorySkew: 0.04, halfSpreadBps: 15, levelStepBps: 40 }))));
 
     // Value investors: think stocks are 2x fair, will sell (and short) on deteriorating earnings.
-    const vf = addEntity(w, { id: 'VALUE', kind: 'AGENT', name: 'Value trust', economyId: US, cash: 10_000_000, margin: { ...margin, lenderBankCompanyId: null, initialRatio: 0.5, maintenanceRatio: 0.3 } });
-    for (const tk of tickers) giveUnits(w, vf, tk, 8000);
-    addAgent(w, valueAgent('VF:VALUE', vf, tickers.map((t) => target(t, { maxPosition: 8000, minPosition: -4000, threshold: 0.1, clip: 200, aggressiveness: 0.1 }))));
+    const vf = addEntity(w, { id: 'VALUE', kind: 'AGENT', name: 'Value trust', economyId: US, cash: 10_000_000 * K, margin: { ...margin, lenderBankCompanyId: null, initialRatio: 0.5, maintenanceRatio: 0.3 } });
+    for (const tk of tickers) giveUnits(w, vf, tk, 8000 * K);
+    addAgent(w, valueAgent('VF:VALUE', vf, tickers.map((t) => target(t, { maxPosition: 8000 * K, minPosition: -4000 * K, threshold: 0.1, clip: 200 * K, aggressiveness: 0.1 }))));
 
     // Retail crowd on margin (momentum + hype).
-    const crowd = addEntity(w, { id: 'CROWD', kind: 'AGENT', name: 'Shoeshine boys', economyId: US, cash: 3_000_000, margin });
+    const crowd = addEntity(w, { id: 'CROWD', kind: 'AGENT', name: 'Shoeshine boys', economyId: US, cash: 3_000_000 * K, margin });
     const crowdId = 'MOM:CROWD';
-    addAgent(w, momentumAgent(crowdId, crowd, tickers, { hype: 0.8, hypeDecayPerDay: 0.08, clip: 80, maxPosition: 20_000, trailingStop: 0.12 }));
+    addAgent(w, momentumAgent(crowdId, crowd, tickers, { hype: 0.8, hypeDecayPerDay: 0.08, clip: 80 * K, maxPosition: 20_000 * K, trailingStop: 0.12 }));
 
-    addAgent(w, bankAgent('BANK:BUS', bank.accountId, bank.id, { callLoansBelowConfidence: 0.8, calledMaintenanceRatio: 0.25, fireSaleClip: 300 }));
+    addAgent(w, bankAgent('BANK:BUS', bank.accountId, bank.id, { callLoansBelowConfidence: 0.8, calledMaintenanceRatio: 0.25, fireSaleClip: 300 * K }));
 
     schedule(w, 8, { type: 'NEWS', headline: 'Permanently high plateau, says Professor Fisher' }, 'Stocks have reached a permanently high plateau');
     schedule(w, 96, { type: 'DEMAND_SHOCK', economyId: US, value: -0.35 }, 'Industrial production rolls over; car loadings fall');

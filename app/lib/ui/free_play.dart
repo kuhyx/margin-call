@@ -89,6 +89,10 @@ const freeCountries = <FreeCountry>[
   ),
 ];
 
+/// Real scale: each listed company has 100M shares and the dealers quote
+/// 100k a level, so the player's 1M is a small order in a deep book.
+const double _k = 100;
+
 /// Free play lasts two years.
 const int freePlayTicks = 480;
 
@@ -122,7 +126,7 @@ WorldState buildFreePlay(FreeCountry c, [int? seed]) {
       name: c.name,
       currency: c.currency,
       isNumeraire: true,
-      gdp: 1000000000,
+      gdp: 1000000000 * _k,
       inflation: c.inflation,
       baseRate: c.baseRate,
     ),
@@ -138,10 +142,10 @@ WorldState buildFreePlay(FreeCountry c, [int? seed]) {
       ticker: bankTicker,
       kind: 'BANK',
       economyId: eco,
-      shares: 1000000,
+      shares: 1000000 * _k,
       price: 30 * scale,
-      cash: 40000000 * scale,
-      bank: CompanyBankOpts(deposits: 30000000 * scale),
+      cash: 40000000 * scale * _k,
+      bank: CompanyBankOpts(deposits: 30000000 * scale * _k),
     ),
   );
   final ops = [
@@ -153,11 +157,11 @@ WorldState buildFreePlay(FreeCountry c, [int? seed]) {
           name: name,
           ticker: ticker,
           economyId: eco,
-          shares: 1000000,
+          shares: 1000000 * _k,
           price: price,
-          cash: price * 50000,
-          operatingAssets: price * 600000,
-          revenue: price * 700000,
+          cash: price * 50000 * _k,
+          operatingAssets: price * 600000 * _k,
+          revenue: price * 700000 * _k,
           ebitdaMargin: 0.2,
           gdpBeta: 1.5,
           maxShortInterest: 0.3,
@@ -188,10 +192,10 @@ WorldState buildFreePlay(FreeCountry c, [int? seed]) {
     kind: 'AGENT',
     name: 'Market makers',
     economyId: eco,
-    cash: 200000000 * scale,
+    cash: 200000000 * scale * _k,
   );
   for (final tk in tickers) {
-    giveUnits(w, mm, tk, 50000);
+    giveUnits(w, mm, tk, 50000 * _k);
   }
   addAgent(
     w,
@@ -199,8 +203,8 @@ WorldState buildFreePlay(FreeCountry c, [int? seed]) {
       for (final tk in tickers)
         quote(
           tk,
-          sizePerLevel: 1000,
-          maxInventory: 100000,
+          sizePerLevel: 1000 * _k,
+          maxInventory: 100000 * _k,
           inventorySkew: 0.03,
           halfSpreadBps: 15,
           levelStepBps: 20,
@@ -213,16 +217,16 @@ WorldState buildFreePlay(FreeCountry c, [int? seed]) {
     kind: 'AGENT',
     name: 'Pension fund',
     economyId: eco,
-    cash: 50000000 * scale,
+    cash: 50000000 * scale * _k,
   );
   for (final tk in tickers) {
-    giveUnits(w, vf, tk, 10000);
+    giveUnits(w, vf, tk, 10000 * _k);
   }
   addAgent(
     w,
     valueAgent('VF:VALUE', vf, [
       for (final tk in tickers)
-        target(tk, maxPosition: 20000, clip: 300, threshold: 0.1),
+        target(tk, maxPosition: 20000 * _k, clip: 300 * _k, threshold: 0.1),
     ]),
   );
   final crowd = addEntity(
@@ -231,7 +235,7 @@ WorldState buildFreePlay(FreeCountry c, [int? seed]) {
     kind: 'AGENT',
     name: 'Retail traders',
     economyId: eco,
-    cash: 10000000 * scale,
+    cash: 10000000 * scale * _k,
   );
   addAgent(
     w,
@@ -240,8 +244,8 @@ WorldState buildFreePlay(FreeCountry c, [int? seed]) {
       crowd,
       tickers,
       hype: 0.3,
-      clip: 100,
-      maxPosition: 10000,
+      clip: 100 * _k,
+      maxPosition: 10000 * _k,
     ),
   );
   // Options on the first operating company, written by a hedged dealer.
@@ -249,7 +253,7 @@ WorldState buildFreePlay(FreeCountry c, [int? seed]) {
   w.vols[optioned] = VolState(
     underlyingId: optioned,
     baseVol: 0.3,
-    volPerContract: 0.00001,
+    volPerContract: 0.00001 / _k,
     maxVol: 2,
     halfSpreadVol: 0.02,
     realizedVol: 0.3,
@@ -260,7 +264,7 @@ WorldState buildFreePlay(FreeCountry c, [int? seed]) {
     kind: 'AGENT',
     name: 'Options dealer',
     economyId: eco,
-    cash: 50000000 * scale,
+    cash: 50000000 * scale * _k,
     margin: const MarginPatch(
       initialRatio: 0.1,
       maintenanceRatio: 0.02,
@@ -269,8 +273,19 @@ WorldState buildFreePlay(FreeCountry c, [int? seed]) {
       lenderBankCompanyId: null,
     ),
   );
-  addAgent(w, hedgerAgent('HEDGE:DEALER', dealer, [optioned]));
-  addAgent(w, bankAgent('BANK:$bankTicker', bank.accountId, bank.id));
+  addAgent(
+    w,
+    hedgerAgent('HEDGE:DEALER', dealer, [optioned], (5000 * _k).toInt()),
+  );
+  addAgent(
+    w,
+    bankAgent(
+      'BANK:$bankTicker',
+      bank.accountId,
+      bank.id,
+      fireSaleClip: 500 * _k,
+    ),
+  );
   addFreeFx(w, eco, c.major, c.baseRate, scale);
   schedule(
     w,
