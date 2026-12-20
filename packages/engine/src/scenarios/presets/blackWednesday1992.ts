@@ -26,12 +26,12 @@ export const blackWednesday1992: ScenarioDef = {
   ],
   build(seed = 1992) {
     const w = emptyWorld({ scenarioId: 'black-wednesday-1992', scenarioName: '1992 Black Wednesday', startYear: 1992, seed, durationTicks: 320, numeraire: 'DEM' });
-    addEconomy(w, { id: DE, name: 'Germany', currency: 'DEM', isNumeraire: true, gdp: 2_000_000_000, inflation: 0.04, baseRate: 0.0975, rateSensitivity: 0.4 });
+    addEconomy(w, { id: DE, name: 'Germany', currency: 'DEM', isNumeraire: true, gdp: 400_000_000_000, inflation: 0.04, baseRate: 0.0975, rateSensitivity: 0.4 });
     addEconomy(w, {
       id: UK,
       name: 'United Kingdom',
       currency: 'GBP',
-      gdp: 1_500_000_000,
+      gdp: 300_000_000_000,
       inflation: 0.037,
       baseRate: 0.1,
       outputGap: -0.01,
@@ -42,13 +42,13 @@ export const blackWednesday1992: ScenarioDef = {
         pegRate: 2.95,
         floorPrice: 2.778,
         ceilingPrice: 3.13,
-        reserves: 100_000_000,
-        m0Supply: 120_000_000,
+        reserves: 20_000_000_000,
+        m0Supply: 24_000_000_000,
         defenseTriggerReserveFraction: 0.55,
         defenseRate: 0.15,
         painThresholdOutputGap: -0.035,
         maxDefenseTicks: 64,
-        defenseClipNotional: 4_000_000,
+        defenseClipNotional: 800_000_000,
         symbol: 'GBPDEM',
         pppFairValue: 2.45,
       },
@@ -61,8 +61,8 @@ export const blackWednesday1992: ScenarioDef = {
       id: 'POOL:UK',
       name: 'UK variable-rate mortgages',
       economyId: UK,
-      originalPrincipal: 400_000_000,
-      principal: 400_000_000,
+      originalPrincipal: 80_000_000_000,
+      principal: 80_000_000_000,
       variableShare: 0.9,
       fixedRate: 0.11,
       spread: 0.015,
@@ -84,18 +84,18 @@ export const blackWednesday1992: ScenarioDef = {
     addEntity(w, { id: 'PLAYER', kind: 'PLAYER', name: 'You', economyId: DE, cash: 5_000_000, margin: credit });
 
     // Interbank FX dealers.
-    const mm = addEntity(w, { id: 'FXMM', kind: 'AGENT', name: 'Interbank FX dealers', economyId: DE, cash: 30_000_000 });
-    giveUnits(w, mm, GBP, 4_000_000, 2.95);
-    addAgent(w, mmAgent('MM:FX', mm, [quote(GBP, { sizePerLevel: 150_000, maxInventory: 6_000_000, inventorySkew: 0.01, halfSpreadBps: 5, levelStepBps: 10 })]));
+    const mm = addEntity(w, { id: 'FXMM', kind: 'AGENT', name: 'Interbank FX dealers', economyId: DE, cash: 6_000_000_000 });
+    giveUnits(w, mm, GBP, 800_000_000, 2.95);
+    addAgent(w, mmAgent('MM:FX', mm, [quote(GBP, { sizePerLevel: 30_000_000, maxInventory: 1_200_000_000, inventorySkew: 0.01, halfSpreadBps: 5, levelStepBps: 10 })]));
 
     // Macro fund: GBP is overvalued vs PPP → borrow GBP and sell it into the floor.
-    const qf = addEntity(w, { id: 'QUANTUM', kind: 'AGENT', name: 'Quantum macro fund', economyId: DE, cash: 8_000_000, margin: credit });
-    const qfTarget = target(GBP, { model: 'FIXED', fixedValue: 2.45, beliefNoise: 0.01, maxPosition: 0, minPosition: -40_000_000, threshold: 0.04, aggressiveness: 0.05, clip: 600_000 });
+    const qf = addEntity(w, { id: 'QUANTUM', kind: 'AGENT', name: 'Quantum macro fund', economyId: DE, cash: 1_600_000_000, margin: credit });
+    const qfTarget = target(GBP, { model: 'FIXED', fixedValue: 2.45, beliefNoise: 0.01, maxPosition: 0, minPosition: -8_000_000_000, threshold: 0.04, aggressiveness: 0.05, clip: 120_000_000 });
     addAgent(w, valueAgent('VF:QUANTUM', qf, [qfTarget]));
 
     // Copy-cat speculators pile in once sterling sags.
-    const crowd = addEntity(w, { id: 'SPECS', kind: 'AGENT', name: 'Currency speculators', economyId: DE, cash: 6_000_000, margin: credit });
-    addAgent(w, momentumAgent('MOM:SPECS', crowd, [GBP], { allowShort: true, entryThreshold: 0.004, clip: 300_000, maxPosition: 15_000_000, lookbackTicks: 24, trailingStop: 0.5 }));
+    const crowd = addEntity(w, { id: 'SPECS', kind: 'AGENT', name: 'Currency speculators', economyId: DE, cash: 1_200_000_000, margin: credit });
+    addAgent(w, momentumAgent('MOM:SPECS', crowd, [GBP], { allowShort: true, entryThreshold: 0.004, clip: 60_000_000, maxPosition: 3_000_000_000, lookbackTicks: 24, trailingStop: 0.5 }));
 
     schedule(w, 4, { type: 'NEWS', headline: 'Bundesbank refuses to cut rates; ERM tensions rise' }, 'Bundesbank holds at 9.75%');
     schedule(w, 40, { type: 'NEWS', headline: 'Lamont: sterling will stay in the ERM' }, 'Chancellor pledges to defend sterling');

@@ -33,7 +33,7 @@ WorldState _build([int? seed]) {
       name: 'Germany',
       currency: 'DEM',
       isNumeraire: true,
-      gdp: 2000000000,
+      gdp: 400000000000,
       inflation: 0.04,
       baseRate: 0.0975,
       rateSensitivity: 0.4,
@@ -45,7 +45,7 @@ WorldState _build([int? seed]) {
       id: _uk,
       name: 'United Kingdom',
       currency: 'GBP',
-      gdp: 1500000000,
+      gdp: 300000000000,
       inflation: 0.037,
       baseRate: 0.1,
       outputGap: -0.01,
@@ -56,13 +56,13 @@ WorldState _build([int? seed]) {
         pegRate: 2.95,
         floorPrice: 2.778,
         ceilingPrice: 3.13,
-        reserves: 100000000,
-        m0Supply: 120000000,
+        reserves: 20000000000,
+        m0Supply: 24000000000,
         defenseTriggerReserveFraction: 0.55,
         defenseRate: 0.15,
         painThresholdOutputGap: -0.035,
         maxDefenseTicks: 64,
-        defenseClipNotional: 4000000,
+        defenseClipNotional: 800000000,
         symbol: 'GBPDEM',
         pppFairValue: 2.45,
       ),
@@ -84,8 +84,8 @@ WorldState _build([int? seed]) {
     id: 'POOL:UK',
     name: 'UK variable-rate mortgages',
     economyId: _uk,
-    originalPrincipal: 400000000,
-    principal: 400000000,
+    originalPrincipal: 80000000000,
+    principal: 80000000000,
     variableShare: 0.9,
     fixedRate: 0.11,
     spread: 0.015,
@@ -126,16 +126,16 @@ WorldState _build([int? seed]) {
     kind: 'AGENT',
     name: 'Interbank FX dealers',
     economyId: _de,
-    cash: 30000000,
+    cash: 6000000000,
   );
-  giveUnits(w, mm, _gbp, 4000000, 2.95);
+  giveUnits(w, mm, _gbp, 800000000, 2.95);
   addAgent(
     w,
     mmAgent('MM:FX', mm, [
       quote(
         _gbp,
-        sizePerLevel: 150000,
-        maxInventory: 6000000,
+        sizePerLevel: 30000000,
+        maxInventory: 1200000000,
         inventorySkew: 0.01,
         halfSpreadBps: 5,
         levelStepBps: 10,
@@ -151,7 +151,7 @@ WorldState _build([int? seed]) {
     kind: 'AGENT',
     name: 'Quantum macro fund',
     economyId: _de,
-    cash: 8000000,
+    cash: 1600000000,
     margin: credit,
   );
   final qfTarget = target(
@@ -160,10 +160,10 @@ WorldState _build([int? seed]) {
     fixedValue: 2.45,
     beliefNoise: 0.01,
     maxPosition: 0,
-    minPosition: -40000000,
+    minPosition: -8000000000,
     threshold: 0.04,
     aggressiveness: 0.05,
-    clip: 600000,
+    clip: 120000000,
   );
   addAgent(w, valueAgent('VF:QUANTUM', qf, [qfTarget]));
 
@@ -174,7 +174,7 @@ WorldState _build([int? seed]) {
     kind: 'AGENT',
     name: 'Currency speculators',
     economyId: _de,
-    cash: 6000000,
+    cash: 1200000000,
     margin: credit,
   );
   addAgent(
@@ -185,8 +185,8 @@ WorldState _build([int? seed]) {
       [_gbp],
       allowShort: true,
       entryThreshold: 0.004,
-      clip: 300000,
-      maxPosition: 15000000,
+      clip: 60000000,
+      maxPosition: 3000000000,
       lookbackTicks: 24,
       trailingStop: 0.5,
     ),
