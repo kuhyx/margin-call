@@ -17,6 +17,7 @@ sealed class AgentState {
     'OptionsDeltaHedger' => OptionsDeltaHedgerState.fromJson(j),
     'FundamentalValueFund' => FundamentalValueFundState.fromJson(j),
     'MomentumChaser' => MomentumChaserState.fromJson(j),
+    'NoiseTrader' => NoiseTraderState.fromJson(j),
     'CommercialCommodityHedger' => CommodityHedgerState.fromJson(j),
     'CommercialBankAI' => CommercialBankAIState.fromJson(j),
     'CentralBankDesk' => CentralBankDeskState.fromJson(j),

@@ -213,6 +213,9 @@ WorldState buildFreePlay(FreeCountry c, [int? seed]) {
           inventorySkew: 0.03,
           halfSpreadBps: 15,
           levelStepBps: 20,
+          // Dealers re-quote as the company's worth changes, trade or not.
+          anchor: 'FAIR',
+          fairWeight: 0.05,
         ),
     ]),
   );
@@ -251,6 +254,30 @@ WorldState buildFreePlay(FreeCountry c, [int? seed]) {
       hype: 0.3,
       clip: 100 * _k,
       maxPosition: 10000 * _k,
+    ),
+  );
+  // Everyday flow (index funds, savers, sellers paying bills): ~0.3% of
+  // the shares change hands a day, so even a quiet stock trades.
+  final flow = addEntity(
+    w,
+    id: 'FLOW',
+    kind: 'AGENT',
+    name: 'Index funds and savers',
+    economyId: eco,
+    cash: 5000000 * scale * _k,
+  );
+  for (final tk in tickers) {
+    giveUnits(w, flow, tk, 10000 * _k);
+  }
+  addAgent(
+    w,
+    noiseAgent(
+      'NOISE:FLOW',
+      flow,
+      tickers,
+      orderProbability: 0.6,
+      clip: 500 * _k,
+      maxDeviation: 5000 * _k,
     ),
   );
   // Options on the first operating company, written by a hedged dealer.

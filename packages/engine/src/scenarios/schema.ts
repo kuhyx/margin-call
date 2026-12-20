@@ -93,6 +93,10 @@ export function momentumAgent(id: Id, accountId: Id, instrumentIds: Id[], o: Par
   };
 }
 
+export function noiseAgent(id: Id, accountId: Id, instrumentIds: Id[], o: { orderProbability?: number; clip?: number; maxDeviation?: number } = {}): AgentState {
+  return { id, kind: 'NoiseTrader', name: id, accountId, active: true, instrumentIds, orderProbability: o.orderProbability ?? 0.5, clip: o.clip ?? 100, maxDeviation: o.maxDeviation ?? 1000, baseline: {} };
+}
+
 export function hedgerAgent(id: Id, accountId: Id, underlyingIds: Id[], maxOrderPerTick = 5000): AgentState {
   return { id, kind: 'OptionsDeltaHedger', name: id, accountId, active: true, underlyingIds, rebalanceThreshold: 10, maxOrderPerTick, lastNetDelta: {}, hedgeVolumeBought: 0, hedgeVolumeSold: 0 };
 }

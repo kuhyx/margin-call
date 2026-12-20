@@ -21,6 +21,8 @@ void stepAgent(WorldState w, AgentState a) {
       return stepValueFund(w, a);
     case MomentumChaserState():
       return stepMomentum(w, a);
+    case NoiseTraderState():
+      return stepNoise(w, a);
     case CommodityHedgerState():
       return stepCommodityHedger(w, a);
     case CommercialBankAIState():

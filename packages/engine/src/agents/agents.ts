@@ -5,7 +5,7 @@
 import type { AgentState, WorldState } from '../core/types';
 import { runFxDesk } from '../macro/fx';
 import { stepDeltaHedger, stepMarketMaker } from './liquidity';
-import { stepMomentum, stepValueFund } from './traders';
+import { stepMomentum, stepNoise, stepValueFund } from './traders';
 import { stepBank, stepCommodityHedger } from './commercial';
 
 export function stepAgent(w: WorldState, a: AgentState): void {
@@ -21,6 +21,8 @@ export function stepAgent(w: WorldState, a: AgentState): void {
       return stepValueFund(w, a);
     case 'MomentumChaser':
       return stepMomentum(w, a);
+    case 'NoiseTrader':
+      return stepNoise(w, a);
     case 'CommercialCommodityHedger':
       return stepCommodityHedger(w, a);
     case 'CommercialBankAI':

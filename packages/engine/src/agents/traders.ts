@@ -1,8 +1,8 @@
-/** Directional traders: FundamentalValueFund and MomentumChaser. */
+/** Directional traders: FundamentalValueFund, MomentumChaser and NoiseTrader. */
 import { TICKS_PER_DAY, TICKS_PER_QUARTER } from '../core/clock';
 import { clamp } from '../core/math';
 import { rand, randNormal } from '../core/rng';
-import type { FundamentalValueFundState, MomentumChaserState, WorldState } from '../core/types';
+import type { FundamentalValueFundState, MomentumChaserState, NoiseTraderState, WorldState } from '../core/types';
 import { getAccount } from '../core/world';
 import { submitOrder } from '../market/exchange';
 import { fairValue, markPrice } from '../market/pricing';
@@ -100,5 +100,24 @@ export function stepMomentum(w: WorldState, a: MomentumChaserState): void {
         tradeOption(w, acct.id, sid, 'BUY', Math.min(n, cb.maxContracts - held));
       }
     }
+  }
+}
+
+// ─────────────── NoiseTrader (everyday flow that ignores price) ───────────────
+
+export function stepNoise(w: WorldState, a: NoiseTraderState): void {
+  const acct = getAccount(w, a.accountId);
+  if (acct.status === 'LIQUIDATING') return;
+  for (const iid of a.instrumentIds) {
+    const inst = w.instruments[iid];
+    if (!inst || inst.delisted || inst.halted) continue;
+    const held = acct.positions[iid]?.qty ?? 0;
+    const base = (a.baseline[iid] ??= held);
+    if (rand(w.rng) >= a.orderProbability) continue;
+    // Even odds at the starting holding, never further than maxDeviation.
+    const lean = clamp((held - base) / Math.max(1, a.maxDeviation), -1, 1);
+    const side = rand(w.rng) < 0.5 * (1 - lean) ? 'BUY' : 'SELL';
+    const qty = a.clip * (0.5 + rand(w.rng));
+    submitOrder(w, { type: 'MARKET', accountId: acct.id, instrumentId: iid, side, qty, tag: 'AGENT' });
   }
 }

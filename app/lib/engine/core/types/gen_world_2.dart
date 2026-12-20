@@ -4,6 +4,54 @@
 
 part of '../types.dart';
 
+class NoiseTraderState extends AgentState {
+  NoiseTraderState({
+    required super.id,
+    required super.name,
+    required super.accountId,
+    required super.active,
+    required this.instrumentIds,
+    required this.orderProbability,
+    required this.clip,
+    required this.maxDeviation,
+    required this.baseline,
+  });
+
+  factory NoiseTraderState.fromJson(Map<String, dynamic> j) => NoiseTraderState(
+    id: j['id']! as String,
+    name: j['name']! as String,
+    accountId: j['accountId']! as String,
+    active: j['active']! as bool,
+    instrumentIds: [
+      for (final v in j['instrumentIds']! as List<dynamic>) v! as String,
+    ],
+    orderProbability: (j['orderProbability']! as num).toDouble(),
+    clip: (j['clip']! as num).toDouble(),
+    maxDeviation: (j['maxDeviation']! as num).toDouble(),
+    baseline: (j['baseline']! as Map<String, dynamic>).map(
+      (k, v) => MapEntry(k, (v! as num).toDouble()),
+    ),
+  );
+
+  @override
+  String get kind => 'NoiseTrader';
+  List<String> instrumentIds;
+  double orderProbability;
+  double clip;
+  double maxDeviation;
+  Map<String, double> baseline;
+
+  @override
+  Map<String, Object?> toJson() => {
+    ...super.toJson(),
+    'instrumentIds': instrumentIds,
+    'orderProbability': orderProbability,
+    'clip': clip,
+    'maxDeviation': maxDeviation,
+    'baseline': baseline,
+  };
+}
+
 class CommodityHedgerState extends AgentState {
   CommodityHedgerState({
     required super.id,

@@ -1,4 +1,4 @@
-/// Directional traders: FundamentalValueFund and MomentumChaser.
+/// Directional traders: FundamentalValueFund, MomentumChaser and NoiseTrader.
 library;
 
 import 'dart:math' as math;
@@ -205,5 +205,33 @@ void stepMomentum(WorldState w, MomentumChaserState a) {
         );
       }
     }
+  }
+}
+
+// ───── NoiseTrader (everyday flow that ignores price) ─────
+
+void stepNoise(WorldState w, NoiseTraderState a) {
+  final acct = getAccount(w, a.accountId);
+  if (acct.status == 'LIQUIDATING') return;
+  for (final iid in a.instrumentIds) {
+    final inst = w.instruments[iid];
+    if (inst == null || inst.delisted || inst.halted) continue;
+    final held = acct.positions[iid]?.qty ?? 0.0;
+    final base = a.baseline[iid] ??= held;
+    if (rand(w.rng) >= a.orderProbability) continue;
+    // Even odds at the starting holding, never further than maxDeviation.
+    final lean = clamp((held - base) / math.max(1.0, a.maxDeviation), -1, 1);
+    final side = rand(w.rng) < 0.5 * (1 - lean) ? 'BUY' : 'SELL';
+    final qty = a.clip * (0.5 + rand(w.rng));
+    submitOrder(
+      w,
+      MarketOrderRequest(
+        accountId: acct.id,
+        instrumentId: iid,
+        side: side,
+        qty: qty,
+        tag: 'AGENT',
+      ),
+    );
   }
 }

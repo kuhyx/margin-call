@@ -75,6 +75,9 @@ void addFreeFx(
     name: 'Interbank FX dealers',
     economyId: homeId,
     cash: 2e9 * scale * _k,
+    // Dealers run two-way books on credit: sold out of OSK, they go short
+    // and keep offering it instead of leaving only bids.
+    margin: credit,
   );
   giveUnits(w, mm, 'FX:$cur', 50000000 * _k, rate);
   giveUnits(w, mm, 'FX:OSK', 20000000 * _k, peg);
@@ -97,7 +100,7 @@ void addFreeFx(
         levelStepBps: 10,
         inventorySkew: 0.15,
         anchor: 'FAIR',
-        fairWeight: 0.2,
+        fairWeight: 0.5,
       ),
     ]),
   );
@@ -158,6 +161,27 @@ void addFreeFx(
       maxPosition: 100000000 * _k,
       lookbackTicks: 24,
       trailingStop: 0.5,
+    ),
+  );
+  // Trade and tourism flow: the major changes hands every day.
+  final flow = addEntity(
+    w,
+    id: 'FXFLOW',
+    kind: 'AGENT',
+    name: 'Importers and exporters',
+    economyId: homeId,
+    cash: 50e6 * scale * _k,
+  );
+  giveUnits(w, flow, 'FX:$cur', 10000000 * _k, rate);
+  addAgent(
+    w,
+    noiseAgent(
+      'NOISE:FXFLOW',
+      flow,
+      ['FX:$cur'],
+      orderProbability: 0.6,
+      clip: 500000 * _k,
+      maxDeviation: 5000000 * _k,
     ),
   );
 }

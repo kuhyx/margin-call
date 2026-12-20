@@ -10,6 +10,7 @@ export type AgentKind =
   | 'OptionsDeltaHedger'
   | 'FundamentalValueFund'
   | 'MomentumChaser'
+  | 'NoiseTrader'
   | 'CommercialCommodityHedger'
   | 'CommercialBankAI'
   | 'CentralBankDesk';
@@ -108,6 +109,23 @@ export interface MomentumChaserState extends AgentBase {
   peakPrice: Record<Id, number>;
 }
 
+/** Everyday flow (index funds, savers, people selling to pay bills): small
+ *  random buys and sells that do not depend on price, so a quiet market still
+ *  trades. It leans back toward its starting holding, so it moves no price on
+ *  balance. */
+export interface NoiseTraderState extends AgentBase {
+  kind: 'NoiseTrader';
+  instrumentIds: Id[];
+  /** Chance per tick of one order in each instrument. */
+  orderProbability: number;
+  /** Mean order size; each order is clip * U(0.5, 1.5). */
+  clip: number;
+  /** How far the holding may drift from where it started, either way. */
+  maxDeviation: number;
+  /** Holding at the first step (the level it leans back to). */
+  baseline: Record<Id, number>;
+}
+
 export interface CommodityHedgerState extends AgentBase {
   kind: 'CommercialCommodityHedger';
   role: 'PRODUCER' | 'STORAGE' | 'CONSUMER';
@@ -141,6 +159,7 @@ export type AgentState =
   | OptionsDeltaHedgerState
   | FundamentalValueFundState
   | MomentumChaserState
+  | NoiseTraderState
   | CommodityHedgerState
   | CommercialBankAIState
   | CentralBankDeskState;

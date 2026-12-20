@@ -190,6 +190,27 @@ AgentState momentumAgent(
   );
 }
 
+AgentState noiseAgent(
+  String id,
+  String accountId,
+  List<String> instrumentIds, {
+  double? orderProbability,
+  double? clip,
+  double? maxDeviation,
+}) {
+  return NoiseTraderState(
+    id: id,
+    name: id,
+    accountId: accountId,
+    active: true,
+    instrumentIds: instrumentIds,
+    orderProbability: orderProbability ?? 0.5,
+    clip: clip ?? 100,
+    maxDeviation: maxDeviation ?? 1000,
+    baseline: {},
+  );
+}
+
 AgentState hedgerAgent(
   String id,
   String accountId,
