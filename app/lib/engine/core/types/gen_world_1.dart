@@ -47,6 +47,7 @@ class MarketMakerQuote {
     required this.levelStepBps,
     required this.maxInventory,
     required this.inventorySkew,
+    this.targetInventory,
     required this.anchor,
     required this.fairWeight,
     required this.withdrawBeforeExpiry,
@@ -61,6 +62,9 @@ class MarketMakerQuote {
     levelStepBps: (j['levelStepBps']! as num).toDouble(),
     maxInventory: (j['maxInventory']! as num).toDouble(),
     inventorySkew: (j['inventorySkew']! as num).toDouble(),
+    targetInventory: j['targetInventory'] == null
+        ? null
+        : (j['targetInventory']! as num).toDouble(),
     anchor: j['anchor']! as String,
     fairWeight: (j['fairWeight']! as num).toDouble(),
     withdrawBeforeExpiry: (j['withdrawBeforeExpiry']! as num).toInt(),
@@ -74,6 +78,7 @@ class MarketMakerQuote {
   double levelStepBps;
   double maxInventory;
   double inventorySkew;
+  double? targetInventory;
   String anchor;
   double fairWeight;
   int withdrawBeforeExpiry;
@@ -87,6 +92,7 @@ class MarketMakerQuote {
     'levelStepBps': levelStepBps,
     'maxInventory': maxInventory,
     'inventorySkew': inventorySkew,
+    'targetInventory': targetInventory,
     'anchor': anchor,
     'fairWeight': fairWeight,
     'withdrawBeforeExpiry': withdrawBeforeExpiry,

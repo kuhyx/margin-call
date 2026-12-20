@@ -76,6 +76,7 @@ void main() {
             levelStepBps: 10,
             maxInventory: 100,
             inventorySkew: 0,
+            targetInventory: null,
             anchor: 'NAV',
             fairWeight: 0.5,
             withdrawBeforeExpiry: 0,

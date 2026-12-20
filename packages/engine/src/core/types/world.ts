@@ -32,6 +32,9 @@ export interface MarketMakerQuote {
   maxInventory: number;
   /** Fraction of price the mid is shifted at max inventory. */
   inventorySkew: number;
+  /** Inventory the MM is neutral at (no skew); null = what it holds when it
+   *  first quotes, so a dealer seeded with stock does not lean on the price. */
+  targetInventory: number | null;
   anchor: 'LAST' | 'FAIR' | 'NAV';
   /** Blend of fair value into the reference price each tick (0..1). */
   fairWeight: number;

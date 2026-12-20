@@ -32,7 +32,10 @@ export function stepMarketMaker(w: WorldState, a: MarketMakerState): void {
     const anchor = q.anchor === 'NAV' && inst.kind === 'ETF' ? etfNav(w, inst) : q.anchor === 'FAIR' ? fairValue(w, inst) : last;
     let ref = q.anchor === 'LAST' ? last : last + (anchor - last) * q.fairWeight;
     const scale = Math.max(Math.abs(ref), q.minHalfSpread * 20, inst.tickSize * 10);
-    ref -= clamp(inv / Math.max(1, q.maxInventory), -1, 1) * q.inventorySkew * scale;
+    // Skew by the excess over the neutral inventory, not by the stock the
+    // dealer was seeded with (that leaned every print ~1.5% lower: a ratchet).
+    q.targetInventory ??= inv;
+    ref -= clamp((inv - q.targetInventory) / Math.max(1, q.maxInventory), -1, 1) * q.inventorySkew * scale;
     const half = Math.max(q.minHalfSpread, (scale * q.halfSpreadBps) / 10000, inst.tickSize);
     const step = Math.max(inst.tickSize, (scale * q.levelStepBps) / 10000);
     const withdrawing = ttl <= q.withdrawBeforeExpiry;

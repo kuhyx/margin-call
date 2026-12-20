@@ -38,6 +38,7 @@ export function quote(instrumentId: Id, o: Partial<MarketMakerQuote> = {}): Mark
     levelStepBps: 30,
     maxInventory: 5000,
     inventorySkew: 0.02,
+    targetInventory: null,
     anchor: 'LAST',
     fairWeight: 0,
     withdrawBeforeExpiry: 0,

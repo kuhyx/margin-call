@@ -144,7 +144,12 @@ WorldState buildFreePlay(FreeCountry c, [int? seed]) {
       economyId: eco,
       shares: 1000000 * _k,
       price: 30 * scale,
-      cash: 40000000 * scale * _k,
+      // Book ~27/share (fair = 1.1x book = the listing price) and fee
+      // income covering the deposit interest: worth what it lists at.
+      cash: 52000000 * scale * _k,
+      operatingAssets: 5000000 * scale * _k,
+      revenue: 10000000 * scale * _k,
+      gdpBeta: 0.5,
       bank: CompanyBankOpts(deposits: 30000000 * scale * _k),
     ),
   );

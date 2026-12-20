@@ -97,7 +97,7 @@ void addFreeFx(
         levelStepBps: 10,
         inventorySkew: 0.15,
         anchor: 'FAIR',
-        fairWeight: 0.05,
+        fairWeight: 0.2,
       ),
     ]),
   );

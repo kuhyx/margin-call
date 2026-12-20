@@ -44,8 +44,11 @@ void stepMarketMaker(WorldState w, MarketMakerState a) {
       math.max(ref.abs(), q.minHalfSpread * 20),
       inst.tickSize * 10,
     );
+    // Skew by the excess over the neutral inventory, not by the stock the
+    // dealer was seeded with (that leaned every print ~1.5% lower: a ratchet).
+    final target = q.targetInventory ??= inv;
     ref -=
-        clamp(inv / math.max(1.0, q.maxInventory), -1, 1) *
+        clamp((inv - target) / math.max(1.0, q.maxInventory), -1, 1) *
         q.inventorySkew *
         scale;
     final half = math.max(
