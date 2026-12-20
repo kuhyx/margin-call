@@ -217,6 +217,7 @@ class _OrderTicketState extends State<OrderTicket> {
               ),
           ],
         ),
+        if (widget.inst.carry case final c?) Hint(c),
         if (_note != null) Hint(_note!),
         Row(
           children: [

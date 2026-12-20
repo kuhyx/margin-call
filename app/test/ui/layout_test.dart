@@ -105,7 +105,7 @@ void main() {
         final s = sim.snapshot!;
         expect(s.scenarioName, 'Free play · ${c.name}');
         expect(s.objectives, isEmpty);
-        expect(s.instruments, hasLength(3));
+        expect(s.instruments, hasLength(5));
         expect(s.lenders, hasLength(1));
         expect(s.optionables, hasLength(1));
         final inst = s.instruments.last;

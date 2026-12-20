@@ -4,7 +4,10 @@ library;
 import 'package:margin_call/engine/core/util.dart';
 
 /// `$1.23M`, `-$4.5K`, `$12.00`.
-String money(double n) {
+String money(double n) => '${n < 0 ? '-' : ''}\$${big(n.abs())}';
+
+/// `1.23B`, `-4.5K`, `12.00`: an amount in no particular currency.
+String big(double n) {
   final a = n.abs();
   final s = a >= 1e9
       ? '${jsFixed(a / 1e9, 2)}B'
@@ -13,7 +16,7 @@ String money(double n) {
       : a >= 1e4
       ? '${jsFixed(a / 1e3, 1)}K'
       : jsFixed(a, 2);
-  return '${n < 0 ? '-' : ''}\$$s';
+  return '${n < 0 ? '-' : ''}$s';
 }
 
 /// A price with more decimals the smaller it is.

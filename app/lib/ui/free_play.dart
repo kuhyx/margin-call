@@ -7,6 +7,7 @@ import 'package:margin_call/engine/core/types.dart';
 import 'package:margin_call/engine/core/world.dart';
 import 'package:margin_call/engine/scenarios/builder.dart';
 import 'package:margin_call/engine/scenarios/schema.dart';
+import 'package:margin_call/ui/free_play_fx.dart';
 
 /// A country to play in: its economy and three listed companies.
 class FreeCountry {
@@ -18,6 +19,7 @@ class FreeCountry {
     required this.inflation,
     required this.bank,
     required this.companies,
+    required this.major,
   });
   final String id;
   final String name;
@@ -30,6 +32,9 @@ class FreeCountry {
 
   /// (ticker, name, price) of the two listed operating companies.
   final List<(String, String, double)> companies;
+
+  /// The floating major traded against the home currency.
+  final FreeMajor major;
 }
 
 const freeCountries = <FreeCountry>[
@@ -44,6 +49,7 @@ const freeCountries = <FreeCountry>[
       ('ACME', 'Acme Industries', 80),
       ('NOVA', 'Nova Technologies', 150),
     ],
+    major: ('EUR', 'Euro area', 1.08),
   ),
   FreeCountry(
     id: 'UK',
@@ -56,6 +62,7 @@ const freeCountries = <FreeCountry>[
       ('THMS', 'Thames Water Works', 40),
       ('ALBN', 'Albion Retail', 25),
     ],
+    major: ('USD', 'United States', 0.79),
   ),
   FreeCountry(
     id: 'DE',
@@ -65,6 +72,7 @@ const freeCountries = <FreeCountry>[
     inflation: 0.02,
     bank: ('RHB', 'Rheinbank'),
     companies: [('AUTO', 'Autowerke', 120), ('CHEM', 'Chemie Union', 60)],
+    major: ('USD', 'United States', 0.92),
   ),
   FreeCountry(
     id: 'JP',
@@ -77,6 +85,7 @@ const freeCountries = <FreeCountry>[
       ('KAZE', 'Kaze Motors', 2500),
       ('DENK', 'Denki Electronics', 1800),
     ],
+    major: ('USD', 'United States', 150),
   ),
 ];
 
@@ -262,6 +271,7 @@ WorldState buildFreePlay(FreeCountry c, [int? seed]) {
   );
   addAgent(w, hedgerAgent('HEDGE:DEALER', dealer, [optioned]));
   addAgent(w, bankAgent('BANK:$bankTicker', bank.accountId, bank.id));
+  addFreeFx(w, eco, c.major, c.baseRate, scale);
   schedule(
     w,
     1,

@@ -42,7 +42,7 @@ void main() {
       t,
       Panel(
         children: [
-          const SectionTitle('Title'),
+          SectionTitle('Title ${c.text}'),
           const Hint('hint'),
           const KvRow('k', 'v', color: Color(0xFF123456)),
           NumField(controller: c, label: 'n', onChanged: changed.add),
@@ -50,7 +50,7 @@ void main() {
         ],
       ),
     );
-    expect(find.text('Title'), findsOneWidget);
+    expect(find.text('Title 1'), findsOneWidget);
     expect(find.text('hint'), findsOneWidget);
     expect(
       t.widget<Text>(find.text('v')).style!.color,

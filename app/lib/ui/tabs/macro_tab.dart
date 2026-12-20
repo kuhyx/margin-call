@@ -2,6 +2,7 @@
 /// NewsFeed.tsx).
 library;
 
+import 'package:margin_call/engine/engine.dart';
 import 'package:margin_call/ui/format.dart';
 import 'package:margin_call/ui/snapshot.dart';
 import 'package:margin_call/ui/theme.dart';
@@ -39,11 +40,15 @@ class _MacroTabState extends State<MacroTab> {
                 pct(e.outputGap),
                 color: signColor(context, e.outputGap),
               ),
+              if (e.fx case final fx?) ..._fx(context, e, fx),
             ],
           ),
         const Hint(
           'Base rate follows the Taylor rule: '
-          'r = r* + π + 0.5(π − π*) + 0.5·gap.',
+          'r = r* + π + 0.5(π − π*) + 0.5·gap. A peg holds only while '
+          'reserves last: Sell / Short a pegged currency on margin (you pay '
+          'its base rate, the proceeds earn yours) and the central bank '
+          'buys it at the floor until it runs dry.',
         ),
         if (counters.isNotEmpty) ...[
           const SectionTitle('Crisis counters'),
@@ -56,6 +61,32 @@ class _MacroTabState extends State<MacroTab> {
         ],
       ],
     );
+  }
+
+  /// A currency's regime: its band and reserves while pegged.
+  List<Widget> _fx(BuildContext context, Economy e, FxRegimeState fx) {
+    if (fx.regime == 'FREE_FLOATING') {
+      return [
+        KvRow('Currency', fx.snapped ? 'peg broken, floating' : 'floating'),
+      ];
+    }
+    final left = fx.initialReserves > 0
+        ? fx.reserves / fx.initialReserves
+        : 1.0;
+    return [
+      KvRow('Peg band', '${px(fx.floorPrice)} – ${px(fx.ceilingPrice)}'),
+      KvRow(
+        'Reserves',
+        '${big(fx.reserves)} (${pct(left, 0)})',
+        color: left < 0.5 ? Theme.of(context).colorScheme.error : null,
+      ),
+      if (e.policyMode == 'PEG_DEFENSE')
+        KvRow(
+          'Defense',
+          'emergency rate ${pct(e.baseRate)}',
+          color: Theme.of(context).colorScheme.error,
+        ),
+    ];
   }
 
   Widget _news(BuildContext context) {

@@ -2,7 +2,10 @@
 /// packages/gui/src/snapshot.ts).
 library;
 
+import 'dart:math' as math;
+
 import 'package:margin_call/engine/engine.dart';
+import 'package:margin_call/ui/format.dart';
 import 'package:margin_call/ui/order_report.dart';
 
 class InstrumentRow {
@@ -19,6 +22,7 @@ class InstrumentRow {
     this.askQty = double.infinity,
     this.bidQty = double.infinity,
     this.settledAt,
+    this.carry,
   });
   final String id;
   final String symbol;
@@ -39,6 +43,9 @@ class InstrumentRow {
 
   /// An expired future's final settlement price (null while it trades).
   final double? settledAt;
+
+  /// For a currency: what shorting it costs and what holding it earns.
+  final String? carry;
 }
 
 class PlayerRow {
@@ -324,7 +331,20 @@ InstrumentRow _row(WorldState w, Account acct, Instrument i) {
     maxSell: maxOrderQty(w, acct, i.id, 'SELL'),
     askQty: _liquidity(w, i.id, 'SELL'),
     bidQty: _liquidity(w, i.id, 'BUY'),
+    carry: i is FxSpotInstrument ? _carry(w, acct, i) : null,
   );
+}
+
+/// The carry trade in one line: a short pays the currency's base rate plus
+/// the borrow spreads; the proceeds (home cash) earn the home rate.
+String _carry(WorldState w, Account acct, FxSpotInstrument i) {
+  final base = riskFreeRate(w, i.baseEconomyId);
+  final home = numeraireEconomy(w).baseRate;
+  final dep = w.config.depositSpread;
+  final borrow = base + i.borrowSpread + acct.margin.borrowSpread;
+  return 'Shorting ${i.baseCurrency} borrows it at ${pct(borrow)} a year and '
+      'the proceeds earn ${pct(math.max(0, home - dep))}; holding it earns '
+      '${pct(math.max(0, base - dep))}.';
 }
 
 /// Visible units resting on [side] of [id]'s book (0 without a book).
