@@ -85,6 +85,47 @@ void main() {
     await t.pump();
     expect(find.textContaining('cannot sell any'), findsOneWidget);
   });
+
+  testWidgets('a market order is capped by the book; an empty side says so', (
+    t,
+  ) async {
+    const thin = InstrumentRow(
+      id: 'EQ:X',
+      symbol: 'X',
+      name: 'X Corp',
+      kind: 'EQUITY',
+      price: 10,
+      change: 0,
+      held: 0,
+      maxBuy: 500,
+      maxSell: 500,
+      askQty: 30,
+      bidQty: 0,
+    );
+    final runs = Runs();
+    await pumpBody(t, OrderTicket(inst: thin, run: runs.call));
+    expect(find.text('Max 30'), findsOneWidget);
+    await typeInto(t, 'Quantity', '100');
+    await t.tap(find.text('Buy'));
+    await t.pump();
+    expect(runs.labels, ['BUY 30 X MARKET']);
+    await t.tap(find.text('Sell / Short'));
+    await t.pump();
+    expect(find.textContaining('Nobody is bidding for X'), findsOneWidget);
+    // A limit order may rest in the book: only the risk cap applies.
+    await t.tap(find.text('Limit'));
+    await t.pump();
+    expect(find.text('Max 500'), findsOneWidget);
+  });
+
+  test('the snapshot counts the units on each side of the book', () {
+    final w = world('crash-1929');
+    step(w);
+    final rows = {for (final r in snap(w).instruments) r.symbol: r};
+    expect(rows['RCA']!.askQty, greaterThan(0));
+    expect(rows['RCA']!.bidQty, greaterThan(0));
+    expect(rows['BUS']!.askQty, 0);
+  });
 }
 
 void _noop(Command c, String label) {}

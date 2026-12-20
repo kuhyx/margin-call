@@ -1,6 +1,8 @@
 /// Order entry for the selected instrument (port of OrderTicket.tsx).
 library;
 
+import 'dart:math' as math;
+
 import 'package:margin_call/engine/core/util.dart';
 import 'package:margin_call/engine/engine.dart';
 import 'package:margin_call/ui/format.dart';
@@ -84,9 +86,19 @@ class _OrderTicketState extends State<OrderTicket> {
         (_type != 'ICEBERG' || s > 0);
   }
 
-  /// Most units [side] can trade now (risk check at the best price).
-  double _max(String side) =>
-      side == 'BUY' ? widget.inst.maxBuy : widget.inst.maxSell;
+  /// Most units [side] can trade now: the risk check at the best price
+  /// and, for a market order, what the book holds on the other side.
+  double _max(String side) {
+    final i = widget.inst;
+    final risk = side == 'BUY' ? i.maxBuy : i.maxSell;
+    if (_type != 'MARKET') return risk;
+    return math.min(risk, side == 'BUY' ? i.askQty : i.bidQty);
+  }
+
+  /// Nobody on the other side of the book for a market order.
+  bool _empty(String side) =>
+      _type == 'MARKET' &&
+      (side == 'BUY' ? widget.inst.askQty : widget.inst.bidQty) <= 0;
 
   bool _over(String side) => (parseNum(_qty.text) ?? 0) > _max(side);
 
@@ -97,6 +109,15 @@ class _OrderTicketState extends State<OrderTicket> {
     if (!_over(side)) return _submit(side);
     final m = _max(side);
     final verb = side == 'BUY' ? 'buy' : 'sell';
+    if (_empty(side)) {
+      final who = side == 'BUY' ? 'selling' : 'bidding for';
+      setState(
+        () => _note =
+            'Nobody is $who ${widget.inst.symbol} right now. Use a Limit '
+            'order to wait in the book, or advance the clock.',
+      );
+      return;
+    }
     if (m <= 0) {
       setState(() => _note = 'You cannot $verb any now.');
       return;
@@ -168,13 +189,13 @@ class _OrderTicketState extends State<OrderTicket> {
             ),
             TextButton(
               key: const ValueKey('max-buy'),
-              onPressed: widget.inst.maxBuy > 0
+              onPressed: _max('BUY') > 0
                   ? () => setState(() {
                       _note = null;
-                      _qty.text = jsStr(widget.inst.maxBuy);
+                      _qty.text = jsStr(_max('BUY'));
                     })
                   : null,
-              child: Text('Max ${qty(widget.inst.maxBuy)}'),
+              child: Text('Max ${qty(_max('BUY'))}'),
             ),
             if (_type != 'MARKET')
               SizedBox(

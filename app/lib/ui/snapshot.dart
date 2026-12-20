@@ -16,6 +16,8 @@ class InstrumentRow {
     required this.held,
     this.maxBuy = 0,
     this.maxSell = 0,
+    this.askQty = double.infinity,
+    this.bidQty = double.infinity,
     this.settledAt,
   });
   final String id;
@@ -29,6 +31,11 @@ class InstrumentRow {
   /// Most units the risk check lets the player buy / sell right now.
   final double maxBuy;
   final double maxSell;
+
+  /// Units on offer in the book (what a market buy can take) and bid for
+  /// (what a market sell can hit).
+  final double askQty;
+  final double bidQty;
 
   /// An expired future's final settlement price (null while it trades).
   final double? settledAt;
@@ -315,7 +322,15 @@ InstrumentRow _row(WorldState w, Account acct, Instrument i) {
     held: acct.positions[i.id]?.qty ?? 0,
     maxBuy: maxOrderQty(w, acct, i.id, 'BUY'),
     maxSell: maxOrderQty(w, acct, i.id, 'SELL'),
+    askQty: _liquidity(w, i.id, 'SELL'),
+    bidQty: _liquidity(w, i.id, 'BUY'),
   );
+}
+
+/// Visible units resting on [side] of [id]'s book (0 without a book).
+double _liquidity(WorldState w, String id, String side) {
+  final b = w.books[id];
+  return b == null ? 0 : sideLiquidity(b, side).floorToDouble();
 }
 
 InstrumentRow _expired(FutureInstrument i) => InstrumentRow(

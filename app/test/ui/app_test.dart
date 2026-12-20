@@ -81,6 +81,12 @@ void main() {
     await t.pump();
     expect(find.byTooltip('Play'), findsOneWidget);
     // A good order and a rejected one.
+    // BUS has no sellers: the ticket says so instead of sending.
+    await t.tap(find.text('Buy').first);
+    await t.pump();
+    expect(find.textContaining('Nobody is selling BUS'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('watch-EQ:RCA')));
+    await t.pumpAndSettle();
     await t.tap(find.text('Buy').first);
     await t.pump();
     expect(find.textContaining('MARKET: '), findsOneWidget);
