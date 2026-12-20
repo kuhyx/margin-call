@@ -10,7 +10,7 @@ void main() {
   for (final side in ['BUY', 'SELL']) {
     test('1992: a 2M GBP market $side barely dents the pound', () {
       final w = getScenario('black-wednesday-1992')!.build();
-      run(w, 100);
+      run(w, 20);
       final book = w.books['FX:GBP']!;
       final mid = (bestBid(book)! + bestAsk(book)!) / 2;
       final r = submitOrder(

@@ -72,7 +72,7 @@ export function emptyWorld(o: { scenarioId: string; scenarioName: string; startY
       mortgageDefaults: 0,
     },
     systemAccountId: SYSTEM_ACCOUNT,
-    config: { borrowFeeDivisor: 240 * 8, equityRiskPremium: 0.05, maxEvents: 2000, maxCandles: 2400, maxRecentFills: 500, depositSpread: 0.01 },
+    config: { borrowFeeDivisor: 240, equityRiskPremium: 0.05, maxEvents: 2000, maxCandles: 2400, maxRecentFills: 500, depositSpread: 0.01 },
   };
   w.entities[SYSTEM_ENTITY] = { id: SYSTEM_ENTITY, kind: 'SYSTEM', name: 'Market (dispersed investors)', accountId: SYSTEM_ACCOUNT, jurisdiction: 'OFFSHORE_HAVEN', companyId: null };
   createAccount(w, { id: SYSTEM_ACCOUNT, ownerId: SYSTEM_ENTITY, name: 'System', economyId: 'NUM', cash: 0, unlimited: true });

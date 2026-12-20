@@ -8,8 +8,10 @@ const int ticksPerYear = 240;
 /// Fraction of a year represented by one tick (for annual-rate accruals).
 const double yearFractionPerTick = 1 / ticksPerYear;
 
-/// Divisor used by the spec for short-borrow fees: (240 * 8).
-const int borrowFeeDivisor = 240 * 8;
+/// Per-tick divisor of the annual short-borrow rate: one year of ticks, so a
+/// short pays r_base + spread a year (the carry it earns accrues on the same
+/// clock).
+const int borrowFeeDivisor = ticksPerYear;
 
 typedef GameDate = ({int year, int quarter, int day, int hour});
 

@@ -89,7 +89,7 @@ export const blackWednesday1992: ScenarioDef = {
     addAgent(w, mmAgent('MM:FX', mm, [quote(GBP, { sizePerLevel: 30_000_000, maxInventory: 1_200_000_000, inventorySkew: 0.01, halfSpreadBps: 5, levelStepBps: 10 })]));
 
     // Macro fund: GBP is overvalued vs PPP → borrow GBP and sell it into the floor.
-    const qf = addEntity(w, { id: 'QUANTUM', kind: 'AGENT', name: 'Quantum macro fund', economyId: DE, cash: 1_600_000_000, margin: credit });
+    const qf = addEntity(w, { id: 'QUANTUM', kind: 'AGENT', name: 'Quantum macro fund', economyId: DE, cash: 2_400_000_000, margin: credit });
     const qfTarget = target(GBP, { model: 'FIXED', fixedValue: 2.45, beliefNoise: 0.01, maxPosition: 0, minPosition: -8_000_000_000, threshold: 0.04, aggressiveness: 0.05, clip: 120_000_000 });
     addAgent(w, valueAgent('VF:QUANTUM', qf, [qfTarget]));
 

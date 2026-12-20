@@ -151,7 +151,7 @@ WorldState _build([int? seed]) {
     kind: 'AGENT',
     name: 'Quantum macro fund',
     economyId: _de,
-    cash: 1600000000,
+    cash: 2400000000,
     margin: credit,
   );
   final qfTarget = target(

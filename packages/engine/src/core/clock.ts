@@ -4,8 +4,8 @@ export const TICKS_PER_QUARTER = 60;
 export const TICKS_PER_YEAR = 240;
 /** Fraction of a year represented by one tick (for annual-rate accruals). */
 export const YEAR_FRACTION_PER_TICK = 1 / TICKS_PER_YEAR;
-/** Divisor used by the spec for short-borrow fees: (240 * 8). */
-export const BORROW_FEE_DIVISOR = 240 * 8;
+/** Per-tick divisor of the annual short-borrow rate: one year of ticks, so a short pays r_base + spread a year (the carry it earns accrues on the same clock). */
+export const BORROW_FEE_DIVISOR = TICKS_PER_YEAR;
 
 export interface GameDate {
   year: number;

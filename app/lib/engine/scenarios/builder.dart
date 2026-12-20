@@ -68,7 +68,7 @@ WorldState emptyWorld({
     ),
     systemAccountId: systemAccount,
     config: WorldConfig(
-      borrowFeeDivisor: 240 * 8,
+      borrowFeeDivisor: 240,
       equityRiskPremium: 0.05,
       maxEvents: 2000,
       maxCandles: 2400,

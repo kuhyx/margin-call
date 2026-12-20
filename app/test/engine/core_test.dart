@@ -17,7 +17,7 @@ void main() {
       [false, true, false],
     );
     expect(yearFractionPerTick * ticksPerYear, 1);
-    expect(borrowFeeDivisor, 1920);
+    expect(borrowFeeDivisor, 240);
   });
 
   test('rounding follows JavaScript Math.round', () {

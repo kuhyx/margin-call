@@ -222,7 +222,7 @@ void main() {
       accrueInterest(r.w);
       final eqRate = 0.04 + eq.borrowSpread + a.margin.borrowSpread;
       final fxRate = 0.02 + fxi.borrowSpread + a.margin.borrowSpread;
-      final fee = 100 * 10 * eqRate / 1920 + 50 * 1.1 * fxRate / 1920;
+      final fee = 100 * 10 * eqRate / 240 + 50 * 1.1 * fxRate / 240;
       expect(a.stats.borrowFeesPaid, closeTo(fee, 1e-12));
       final interest = cash0 * 0.03 * dt;
       expect(a.cash, closeTo(cash0 + interest - fee, 1e-9));
@@ -233,7 +233,7 @@ void main() {
       accrueInterest(r.w);
       expect(
         a.stats.borrowFeesPaid - paid,
-        closeTo(50 * 1.1 * fxRate / 1920, 1e-12),
+        closeTo(50 * 1.1 * fxRate / 240, 1e-12),
       );
     });
 
