@@ -1,0 +1,11 @@
+# Repo-contract settings, read by ~/src/utils/repo_contract.
+# [site_app]: the browser version served at kuhy.duckdns.org/apps
+# (rules: ~/src/utils/site_app/CLAUDE.md).
+
+[site_app]
+name = "margin-call"
+title = "Margin Call"
+summary = "Single-player war on Wall Street: raid firms, short banks, survive real crises."
+kind = "game"
+build = "scripts/build_site_app.sh"
+dist = "packages/gui/dist"
