@@ -1,8 +1,8 @@
 // Shared harness for the UI widget tests.
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:margin_call/engine/engine.dart';
 import 'package:margin_call/ui/snapshot.dart';
-import 'package:margin_call/ui/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A tall surface so that every ListView child is built without scrolling.

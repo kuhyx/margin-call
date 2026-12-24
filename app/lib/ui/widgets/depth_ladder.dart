@@ -4,9 +4,9 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:design_system/design_system.dart';
 import 'package:margin_call/engine/market/orderbook.dart';
 import 'package:margin_call/ui/format.dart';
-import 'package:margin_call/ui/theme.dart';
 import 'package:margin_call/ui/widgets/common.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,6 +34,7 @@ class DepthLadder extends StatelessWidget {
     ].reduce(math.max);
     final scheme = Theme.of(context).colorScheme;
     final success = Theme.of(context).extension<AppStatusColors>()!.success;
+    // one-look: an order book level is chart content that takes a tap
     Widget level(DepthLevel l, {required bool bid}) => InkWell(
       key: ValueKey('${bid ? 'bid' : 'ask'}-${l.price}'),
       onTap: () => onPrice(l.price),

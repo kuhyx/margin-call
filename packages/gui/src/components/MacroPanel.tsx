@@ -4,7 +4,7 @@ import { pct, signClass } from '../format';
 export function MacroPanel({ s }: { s: Snapshot }) {
   const counters = Object.entries(s.counters).filter(([, v]) => v > 0);
   return (
-    <section className="panel">
+    <section className="card">
       <h3>Macro &amp; central banks</h3>
       <table className="grid">
         <thead>
@@ -25,8 +25,8 @@ export function MacroPanel({ s }: { s: Snapshot }) {
       {counters.length > 0 && (
         <>
           <h4>Crisis counters</h4>
-          <div className="chips">
-            {counters.map(([k, v]) => <span key={k} className="chip">{k}: {v}</span>)}
+          <div className="pills">
+            {counters.map(([k, v]) => <span key={k} className="pill">{k}: {v}</span>)}
           </div>
         </>
       )}

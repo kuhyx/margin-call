@@ -3,6 +3,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:design_system/design_system.dart';
 import 'package:margin_call/engine/core/util.dart';
 import 'package:margin_call/engine/engine.dart';
 import 'package:margin_call/ui/format.dart';
@@ -222,18 +223,22 @@ class _OrderTicketState extends State<OrderTicket> {
         Row(
           children: [
             Expanded(
-              child: FilledButton(
-                style: _over('BUY') ? _greyed(context) : null,
-                onPressed: valid ? () => _press('BUY') : null,
-                child: const Text('Buy'),
+              child: _Greyed(
+                when: _over('BUY'),
+                child: FilledButton(
+                  onPressed: valid ? () => _press('BUY') : null,
+                  child: const Text('Buy'),
+                ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: OutlinedButton(
-                style: _over('SELL') ? _greyed(context) : null,
-                onPressed: valid ? () => _press('SELL') : null,
-                child: const Text('Sell / Short'),
+              child: _Greyed(
+                when: _over('SELL'),
+                child: OutlinedButton(
+                  onPressed: valid ? () => _press('SELL') : null,
+                  child: const Text('Sell / Short'),
+                ),
               ),
             ),
           ],
@@ -244,14 +249,13 @@ class _OrderTicketState extends State<OrderTicket> {
 }
 
 /// Looks disabled but stays tappable: a tap explains the limit.
-ButtonStyle _greyed(BuildContext context) {
-  final scheme = Theme.of(context).colorScheme;
-  return ButtonStyle(
-    backgroundColor: WidgetStatePropertyAll(
-      scheme.onSurface.withValues(alpha: 0.12),
-    ),
-    foregroundColor: WidgetStatePropertyAll(
-      scheme.onSurface.withValues(alpha: 0.38),
-    ),
-  );
+class _Greyed extends StatelessWidget {
+  const _Greyed({required this.when, required this.child});
+  final bool when;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      // one-look: the shared button, faded; it must still take the tap
+      Opacity(opacity: when ? 0.5 : 1, child: child);
 }

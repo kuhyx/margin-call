@@ -3,11 +3,11 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:design_system/design_system.dart';
 import 'package:margin_call/engine/core/util.dart';
 import 'package:margin_call/engine/engine.dart';
 import 'package:margin_call/ui/format.dart';
 import 'package:margin_call/ui/snapshot.dart';
-import 'package:margin_call/ui/theme.dart';
 import 'package:margin_call/ui/widgets/common.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -102,6 +102,7 @@ class _OptionsTabState extends State<OptionsTab> {
           children: [
             for (final (side, label) in [('BUY', 'Buy'), ('SELL', 'Write')])
               TextButton(
+                style: AppButton.small,
                 onPressed: ok
                     ? () => _trade(
                         o.underlyingId,
@@ -136,10 +137,10 @@ class _OptionsTabState extends State<OptionsTab> {
                   children: [
                     SizedBox(
                       width: 170,
-                      child: DropdownButton<String>(
+                      child: DropdownButtonFormField<String>(
                         key: const ValueKey('underlying'),
                         isExpanded: true,
-                        value: u.id,
+                        initialValue: u.id,
                         items: [
                           for (final o in s.optionables)
                             DropdownMenuItem(

@@ -1,8 +1,8 @@
 /// Small building blocks shared by the tabs.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:margin_call/engine/engine.dart';
-import 'package:margin_call/ui/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Runs a command and reports it in a snack bar.
@@ -90,7 +90,7 @@ class NumField extends StatelessWidget {
       decimal: true,
       signed: true,
     ),
-    decoration: InputDecoration(labelText: label, isDense: true),
+    decoration: InputDecoration(labelText: label),
   );
 }
 
@@ -100,14 +100,11 @@ class Panel extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => AppCard(
     margin: const EdgeInsets.only(bottom: AppSpacing.md),
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
     ),
   );
 }
@@ -215,7 +212,7 @@ class PagedList extends StatefulWidget {
 }
 
 class _PagedListState extends State<PagedList> {
-  static const _pager = 40.0;
+  static const double _pager = AppButtonSize.normal;
   int _page = 0;
 
   @override

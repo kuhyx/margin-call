@@ -2,10 +2,10 @@
 /// NewsFeed.tsx).
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:margin_call/engine/engine.dart';
 import 'package:margin_call/ui/format.dart';
 import 'package:margin_call/ui/snapshot.dart';
-import 'package:margin_call/ui/theme.dart';
 import 'package:margin_call/ui/widgets/common.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,7 +55,7 @@ class _MacroTabState extends State<MacroTab> {
           Gap(
             children: [
               for (final c in counters)
-                Chip(label: Text('${c.key}: ${qty(c.value.toDouble())}')),
+                AppPill('${c.key}: ${qty(c.value.toDouble())}'),
             ],
           ),
         ],

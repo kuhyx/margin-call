@@ -1,11 +1,11 @@
 /// Companies, raids and corporate actions (port of CorporatePanel.tsx).
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:margin_call/engine/core/util.dart';
 import 'package:margin_call/engine/engine.dart';
 import 'package:margin_call/ui/format.dart';
 import 'package:margin_call/ui/snapshot.dart';
-import 'package:margin_call/ui/theme.dart';
 import 'package:margin_call/ui/widgets/common.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,8 +36,6 @@ class _CorporateTabState extends State<CorporateTab> {
         for (final c in s.companies)
           ListTile(
             key: ValueKey('co-${c.id}'),
-            contentPadding: EdgeInsets.zero,
-            dense: true,
             selected: c.id == _focus,
             onTap: () => setState(() => _focus = c.id),
             title: Text('${c.ticker} · ${c.name}'),
@@ -52,8 +50,6 @@ class _CorporateTabState extends State<CorporateTab> {
           ),
         ListTile(
           key: const ValueKey('co-new'),
-          contentPadding: EdgeInsets.zero,
-          dense: true,
           selected: co == null,
           leading: const Icon(Icons.add_business_outlined),
           title: const Text('New company'),
@@ -227,14 +223,17 @@ class _CompanyActionsState extends State<CompanyActions> {
           if (action == 'merger' && tgt != null)
             Gap(
               children: [
-                DropdownButton<String>(
-                  key: const ValueKey('merger-target'),
-                  value: tgt,
-                  items: [
-                    for (final o in others)
-                      DropdownMenuItem(value: o.id, child: Text(o.ticker)),
-                  ],
-                  onChanged: (v) => setState(() => _target = v),
+                SizedBox(
+                  width: 140,
+                  child: DropdownButtonFormField<String>(
+                    key: const ValueKey('merger-target'),
+                    initialValue: tgt,
+                    items: [
+                      for (final o in others)
+                        DropdownMenuItem(value: o.id, child: Text(o.ticker)),
+                    ],
+                    onChanged: (v) => setState(() => _target = v),
+                  ),
                 ),
                 OutlinedButton(
                   onPressed: () => run(
@@ -302,10 +301,10 @@ class _IncorporateState extends State<Incorporate> {
           ),
           SizedBox(
             width: 200,
-            child: DropdownButton<String>(
+            child: DropdownButtonFormField<String>(
               key: const ValueKey('jurisdiction'),
               isExpanded: true,
-              value: _jur,
+              initialValue: _jur,
               items: [
                 for (final (id, label) in jurisdictionLabels)
                   DropdownMenuItem(

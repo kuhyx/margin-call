@@ -1,10 +1,10 @@
 /// Balance sheet, positions and credit (port of Portfolio.tsx).
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:margin_call/engine/engine.dart';
 import 'package:margin_call/ui/format.dart';
 import 'package:margin_call/ui/snapshot.dart';
-import 'package:margin_call/ui/theme.dart';
 import 'package:margin_call/ui/widgets/common.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,7 +48,6 @@ class _PortfolioTabState extends State<PortfolioTab> {
       final pos = s.positions[i];
       return ListTile(
         key: ValueKey('pos-${pos.id}'),
-        contentPadding: EdgeInsets.zero,
         onTap: () => widget.onSelect(pos.id),
         title: Text('${pos.symbol}  ${qty(pos.qty)}'),
         subtitle: Text('avg ${px(pos.avgCost)} · last ${px(pos.price)}'),
@@ -60,6 +59,7 @@ class _PortfolioTabState extends State<PortfolioTab> {
               style: TextStyle(color: signColor(context, pos.pnl)),
             ),
             TextButton(
+              style: AppButton.small,
               onPressed: () => widget.run(
                 OrderCommand(
                   MarketOrderLoose(
@@ -132,15 +132,15 @@ class _PortfolioTabState extends State<PortfolioTab> {
             const SectionTitle('Credit'),
             PagedList(
               count: s.loans.length,
-              rowHeight: 56,
+              rowHeight: 64,
               maxRows: 2,
               builder: (context, i) {
                 final l = s.loans[i];
                 return ListTile(
-                  contentPadding: EdgeInsets.zero,
                   title: Text('${money(l.principal)} @ ${pct(l.rate)}'),
                   subtitle: Text(l.id),
                   trailing: TextButton(
+                    style: AppButton.small,
                     onPressed: () => widget.run(
                       RepayLoanCommand(loanId: l.id),
                       'Repay ${l.id}',
@@ -156,9 +156,9 @@ class _PortfolioTabState extends State<PortfolioTab> {
               Row(
                 children: [
                   Expanded(
-                    child: DropdownButton<String>(
+                    child: DropdownButtonFormField<String>(
                       key: const ValueKey('lender'),
-                      value: lender,
+                      initialValue: lender,
                       isExpanded: true,
                       items: [
                         for (final b in s.lenders)

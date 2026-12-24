@@ -50,33 +50,33 @@ export function OrderTicket({ inst, pickedPrice, run }: Props) {
 
   return (
     <div className="ticket">
-      <div className="seg wide">
+      <div className="segmented">
         {TYPES.map((t) => (
-          <button key={t.id} className={type === t.id ? 'on' : ''} onClick={() => setType(t.id)} title={t.help}>
+          <button key={t.id} aria-pressed={type === t.id} onClick={() => setType(t.id)} title={t.help}>
             {t.label}
           </button>
         ))}
       </div>
       <p className="tiny muted">{TYPES.find((t) => t.id === type)!.help}</p>
-      <label>
+      <label className="field">
         Quantity
         <input type="number" min={1} value={qtyS} onChange={(e) => setQty(e.target.value)} />
       </label>
       {type !== 'MARKET' && (
-        <label>
+        <label className="field">
           {type === 'STOP_LOSS' ? 'Stop price' : 'Limit price'}
           <input type="number" step="any" value={priceS} onChange={(e) => setPrice(e.target.value)} />
         </label>
       )}
       {type === 'ICEBERG' && (
-        <label>
+        <label className="field">
           Visible size
           <input type="number" min={1} value={showS} onChange={(e) => setShow(e.target.value)} />
         </label>
       )}
       <div className="row">
-        <button className="btn buy" disabled={!valid} onClick={() => submit('BUY')}>Buy</button>
-        <button className="btn sell" disabled={!valid} onClick={() => submit('SELL')}>Sell / Short</button>
+        <button className="btn-primary" disabled={!valid} onClick={() => submit('BUY')}>Buy</button>
+        <button disabled={!valid} onClick={() => submit('SELL')}>Sell / Short</button>
       </div>
     </div>
   );

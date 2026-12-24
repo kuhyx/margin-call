@@ -9,9 +9,9 @@ import { OrderTicket } from './OrderTicket';
 export function InstrumentPanel({ s, run }: { s: Snapshot; run(c: Command, label: string): void }) {
   const inst = s.instruments.find((i) => i.id === s.selected);
   const [picked, setPicked] = useState<{ price: number; seq: number } | null>(null);
-  if (!inst) return <section className="panel">Select an instrument.</section>;
+  if (!inst) return <section className="card">Select an instrument.</section>;
   return (
-    <section className="panel instrument">
+    <section className="card instrument">
       <div className="inst-head">
         <h3>
           {inst.symbol} <span className="muted">{inst.name}</span>

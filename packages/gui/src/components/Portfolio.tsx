@@ -9,7 +9,7 @@ export function Portfolio({ s, run, onSelect }: { s: Snapshot; run(c: Command, l
   const [amount, setAmount] = useState('100000');
   const lenderId = lender || s.lenders[0]?.accountId || '';
   return (
-    <section className="panel">
+    <section className="card">
       <h3>Portfolio</h3>
       <div className="kv">
         <span>Total assets</span><span>{money(p.totalAssets)}</span>
@@ -34,7 +34,7 @@ export function Portfolio({ s, run, onSelect }: { s: Snapshot; run(c: Command, l
                 <td className={`num ${signClass(pos.pnl)}`}>{money(pos.pnl)}</td>
                 <td>
                   <button
-                    className="btn tiny"
+                    className="btn-small"
                     onClick={(e) => {
                       e.stopPropagation();
                       run({ type: 'ORDER', order: { type: 'MARKET', instrumentId: pos.id, side: pos.qty > 0 ? 'SELL' : 'BUY', qty: Math.abs(pos.qty) } }, `Close ${pos.symbol}`);
@@ -52,7 +52,7 @@ export function Portfolio({ s, run, onSelect }: { s: Snapshot; run(c: Command, l
       {s.loans.map((l) => (
         <div key={l.id} className="row between">
           <span>{l.id} · {money(l.principal)} @ {pct(l.rate)}</span>
-          <button className="btn tiny" onClick={() => run({ type: 'REPAY_LOAN', loanId: l.id }, `Repay ${l.id}`)}>Repay</button>
+          <button className="btn-small" onClick={() => run({ type: 'REPAY_LOAN', loanId: l.id }, `Repay ${l.id}`)}>Repay</button>
         </div>
       ))}
       {s.lenders.length > 0 ? (
@@ -61,7 +61,7 @@ export function Portfolio({ s, run, onSelect }: { s: Snapshot; run(c: Command, l
             {s.lenders.map((b) => <option key={b.accountId} value={b.accountId}>{b.name}</option>)}
           </select>
           <input type="number" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} />
-          <button className="btn" disabled={!(Number(amount) > 0)} onClick={() => run({ type: 'BORROW', lenderAccountId: lenderId, principal: Number(amount) }, 'Borrow')}>Borrow</button>
+          <button disabled={!(Number(amount) > 0)} onClick={() => run({ type: 'BORROW', lenderAccountId: lenderId, principal: Number(amount) }, 'Borrow')}>Borrow</button>
         </div>
       ) : (
         <p className="tiny muted">No bank lends in this scenario.</p>

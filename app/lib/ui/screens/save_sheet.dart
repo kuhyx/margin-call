@@ -1,9 +1,9 @@
 /// Save / load slots (port of SaveDialog.tsx) as a bottom sheet.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:margin_call/engine/core/util.dart';
 import 'package:margin_call/ui/saves.dart';
-import 'package:margin_call/ui/theme.dart';
 import 'package:margin_call/ui/widgets/common.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -76,7 +76,6 @@ class _SaveSheetState extends State<SaveSheet> {
                 final s = saves[i];
                 return ListTile(
                   key: ValueKey('slot-${s.slot}'),
-                  contentPadding: EdgeInsets.zero,
                   title: Text(s.slot),
                   subtitle: Text(
                     '${s.savedAt.replaceFirst('T', ' ').split('.').first}'
@@ -85,10 +84,12 @@ class _SaveSheetState extends State<SaveSheet> {
                   trailing: Wrap(
                     children: [
                       TextButton(
+                        style: AppButton.small,
                         onPressed: () => widget.onLoad(s.slot),
                         child: const Text('Load'),
                       ),
                       TextButton(
+                        style: AppButton.small,
                         onPressed: () => setState(() => _slot.text = s.slot),
                         child: const Text('Overwrite…'),
                       ),

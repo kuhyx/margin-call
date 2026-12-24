@@ -25,28 +25,26 @@ export function TopBar({ s, running, tps, onPlay, onPause, onStep, onSpeed, onSa
   const progress = s.tick / Math.max(1, s.maxTicks);
   const done = s.tick >= s.maxTicks;
   return (
-    <div className="topbar">
+    <div className="top-bar topbar">
       <div className="brand" title={s.scenarioName}>
         <strong>Margin Call</strong>
         <span className="muted">{s.scenarioName}</span>
       </div>
       <div className="clock">
         <div className="date">{s.date}</div>
-        <div className="progress" title={`Tick ${s.tick} of ${s.maxTicks}`}>
-          <div style={{ width: `${progress * 100}%` }} />
-        </div>
+        <progress value={progress} max={1} title={`Tick ${s.tick} of ${s.maxTicks}`} />
       </div>
       <div className="controls">
         {running ? (
-          <button className="btn primary" onClick={onPause} title="Pause">❚❚ Pause</button>
+          <button className="btn-primary" onClick={onPause} title="Pause">❚❚ Pause</button>
         ) : (
-          <button className="btn primary" onClick={onPlay} disabled={done} title="Play">▶ Play</button>
+          <button className="btn-primary" onClick={onPlay} disabled={done} title="Play">▶ Play</button>
         )}
-        <button className="btn" onClick={() => onStep(1)} disabled={running || done} title="Advance one hour">+1h</button>
-        <button className="btn" onClick={() => onStep(8)} disabled={running || done} title="Advance one day">+1d</button>
-        <div className="seg">
+        <button onClick={() => onStep(1)} disabled={running || done} title="Advance one hour">+1h</button>
+        <button onClick={() => onStep(8)} disabled={running || done} title="Advance one day">+1d</button>
+        <div className="segmented">
           {SPEEDS.map((sp) => (
-            <button key={sp.tps} className={tps === sp.tps ? 'on' : ''} onClick={() => onSpeed(sp.tps)}>
+            <button key={sp.tps} aria-pressed={tps === sp.tps} onClick={() => onSpeed(sp.tps)}>
               {sp.label}
             </button>
           ))}
@@ -56,18 +54,18 @@ export function TopBar({ s, running, tps, onPlay, onPause, onStep, onSpeed, onSa
         <Stat label="Cash" value={money(p.cash)} cls={signClass(p.cash)} />
         <Stat label="Net worth" value={money(p.equity)} cls={signClass(p.equity)} />
         <Stat label="Margin" value={p.totalAssets > 0 ? pct(p.marginRatio, 1) : '—'} cls={p.marginRatio < 0.3 && p.totalDebt > 0 ? 'down' : ''} />
-        {p.status !== 'ACTIVE' && <span className="badge crit">{p.status}</span>}
+        {p.status !== 'ACTIVE' && <span className="pill is-danger">{p.status}</span>}
       </div>
       <div className="objectives">
         {s.objectives.map((o) => (
-          <span key={o.id} className={`obj ${o.reached ? 'hit' : ''}`} title={o.description}>
+          <span key={o.id} className={o.reached ? 'pill is-danger' : 'pill'} title={o.description}>
             {o.reached ? '✔' : '○'} {o.description}
           </span>
         ))}
       </div>
       <div className="controls">
-        <button className="btn" onClick={onSaves}>Save / Load</button>
-        <button className="btn ghost" onClick={onExit}>Menu</button>
+        <button onClick={onSaves}>Save / Load</button>
+        <button className="btn-quiet" onClick={onExit}>Menu</button>
       </div>
     </div>
   );

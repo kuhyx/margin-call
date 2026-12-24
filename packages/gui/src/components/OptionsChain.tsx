@@ -5,7 +5,7 @@ import { pct, px, qty } from '../format';
 
 export function OptionsChain({ s, run }: { s: Snapshot; run(c: Command, label: string): void }) {
   const [n, setN] = useState('10');
-  if (s.optionables.length === 0) return <section className="panel"><h3>Options chain</h3><p className="muted">No options dealer in this scenario.</p></section>;
+  if (s.optionables.length === 0) return <section className="card"><h3>Options chain</h3><p className="muted">No options dealer in this scenario.</p></section>;
   const contracts = Number(n);
   const trade = (o: Snapshot['options'][number], side: 'BUY' | 'SELL') =>
     run(
@@ -14,7 +14,7 @@ export function OptionsChain({ s, run }: { s: Snapshot; run(c: Command, label: s
     );
   const rows = [...s.options].sort((a, b) => a.expiryTick - b.expiryTick || a.strike - b.strike || a.type.localeCompare(b.type));
   return (
-    <section className="panel">
+    <section className="card">
       <div className="row between">
         <h3>Options chain</h3>
         <label className="row">Contracts <input type="number" min={1} value={n} onChange={(e) => setN(e.target.value)} style={{ width: 70 }} /></label>
@@ -33,10 +33,10 @@ export function OptionsChain({ s, run }: { s: Snapshot; run(c: Command, label: s
               <td className="num">{pct(o.iv, 0)}</td>
               <td className="num">{o.delta.toFixed(2)}</td>
               <td className="num">{o.held ? qty(o.held) : ''}</td>
-              <td className="row">
-                <button className="btn tiny buy" disabled={!(contracts > 0)} onClick={() => trade(o, 'BUY')}>Buy</button>
-                <button className="btn tiny sell" disabled={!(contracts > 0)} onClick={() => trade(o, 'SELL')}>Write</button>
-              </td>
+              <td><div className="row">
+                <button className="btn-primary btn-small" disabled={!(contracts > 0)} onClick={() => trade(o, 'BUY')}>Buy</button>
+                <button className="btn-small" disabled={!(contracts > 0)} onClick={() => trade(o, 'SELL')}>Write</button>
+              </div></td>
             </tr>
           ))}
         </tbody>
@@ -64,11 +64,11 @@ function NewSeries({ s, contracts, run }: { s: Snapshot; contracts: number; run(
         <option value="CALL">Call</option>
         <option value="PUT">Put</option>
       </select>
-      <label className="row">× spot <input type="number" step="0.05" value={money} onChange={(e) => setMoney(e.target.value)} style={{ width: 64 }} /></label>
-      <label className="row">days <input type="number" min={1} value={days} onChange={(e) => setDays(e.target.value)} style={{ width: 54 }} /></label>
+      <label className="row">× spot <input type="number" step="0.05" value={money} onChange={(e) => setMoney(e.target.value)} style={{ width: 88 }} /></label>
+      <label className="row">days <input type="number" min={1} value={days} onChange={(e) => setDays(e.target.value)} style={{ width: 80 }} /></label>
       <span className="muted">K={strike}</span>
-      <button className="btn tiny buy" disabled={!(contracts > 0)} onClick={() => go('BUY')}>Buy</button>
-      <button className="btn tiny sell" disabled={!(contracts > 0)} onClick={() => go('SELL')}>Write</button>
+      <button className="btn-primary btn-small" disabled={!(contracts > 0)} onClick={() => go('BUY')}>Buy</button>
+      <button className="btn-small" disabled={!(contracts > 0)} onClick={() => go('SELL')}>Write</button>
     </div>
   );
 }

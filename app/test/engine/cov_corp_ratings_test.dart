@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:margin_call/engine/core/types.dart';
+import 'package:margin_call/engine/corporate/ratings.dart';
 import 'package:margin_call/engine/market/pricing.dart';
 import 'package:margin_call/engine/scenarios/builder.dart';
-import 'package:margin_call/engine/corporate/ratings.dart';
 
 import 'cov_corp_helpers.dart';
 

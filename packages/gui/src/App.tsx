@@ -66,9 +66,9 @@ export function App() {
             <MarketWatch s={s} onSelect={select} />
             <InstrumentPanel key={s.selected ?? ''} s={s} run={sim.run} />
             <div className="side">
-              <div className="tabs">
+              <div className="tabs" role="tablist">
                 {TABS.map((t) => (
-                  <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
+                  <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
                     {t.label}
                   </button>
                 ))}
@@ -81,7 +81,7 @@ export function App() {
             </div>
           </main>
           {s.tick >= s.maxTicks && (
-            <div className="banner">
+            <div className="banner is-info ending">
               Scenario over. {s.objectives.filter((o) => o.reached).length} of {s.objectives.length} crisis milestones hit.
             </div>
           )}
@@ -97,7 +97,7 @@ export function App() {
       )}
       <div className="toasts">
         {sim.toasts.map((t) => (
-          <div key={t.id} className={`toast ${t.ok ? 'ok' : 'bad'}`}>{t.text}</div>
+          <div key={t.id} className={`toast ${t.ok ? 'is-success' : 'is-danger'}`}>{t.text}</div>
         ))}
       </div>
     </>

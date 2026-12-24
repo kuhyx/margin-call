@@ -3,7 +3,7 @@ import { pct, px, qty, signClass } from '../format';
 
 export function MarketWatch({ s, onSelect }: { s: Snapshot; onSelect(id: string): void }) {
   return (
-    <section className="panel watch">
+    <section className="card watch">
       <h3>Market watch</h3>
       <table className="grid clickable">
         <thead>

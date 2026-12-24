@@ -1,6 +1,6 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:margin_call/ui/format.dart';
-import 'package:margin_call/ui/theme.dart';
 import 'package:margin_call/ui/widgets/common.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -58,20 +58,11 @@ void main() {
         ),
       ),
     );
-    expect(signColor(ctx, 1), AppStatusColors.light.success);
+    expect(
+      signColor(ctx, 1),
+      Theme.of(ctx).extension<AppStatusColors>()!.success,
+    );
     expect(signColor(ctx, -1), Theme.of(ctx).colorScheme.error);
     expect(signColor(ctx, 0), isNull);
-  });
-
-  test('theme: dark scheme and status colour extension', () {
-    final dark = buildDarkTheme();
-    expect(dark.colorScheme.brightness, Brightness.dark);
-    expect(dark.extension<AppStatusColors>(), AppStatusColors.dark);
-    const a = AppStatusColors(success: Color(0xFF000000));
-    const b = AppStatusColors(success: Color(0xFFFFFFFF));
-    expect(a.copyWith().success, a.success);
-    expect(a.copyWith(success: b.success).success, b.success);
-    expect(a.lerp(b, 1).success, b.success);
-    expect(a.lerp(null, 0.5), same(a));
   });
 }

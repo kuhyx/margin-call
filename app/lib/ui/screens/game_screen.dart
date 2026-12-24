@@ -2,6 +2,7 @@
 /// (port of App.tsx + TopBar.tsx, laid out for a phone).
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:margin_call/engine/engine.dart';
 import 'package:margin_call/ui/controller.dart';
 import 'package:margin_call/ui/format.dart';
@@ -12,7 +13,6 @@ import 'package:margin_call/ui/tabs/macro_tab.dart';
 import 'package:margin_call/ui/tabs/markets_tab.dart';
 import 'package:margin_call/ui/tabs/options_tab.dart';
 import 'package:margin_call/ui/tabs/portfolio_tab.dart';
-import 'package:margin_call/ui/theme.dart';
 import 'package:margin_call/ui/widgets/common.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,9 +36,7 @@ class _GameScreenState extends State<GameScreen> {
 
   void _run(Command c, String label) {
     final text = reportResult(label, widget.sim.run(c));
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+    showToast(context, text);
   }
 
   void _select(String id) {
@@ -81,20 +79,16 @@ class _GameScreenState extends State<GameScreen> {
           children: [
             TopBar(s: s, sim: widget.sim),
             if (s.done)
-              MaterialBanner(
-                content: Text(
-                  s.objectives.isEmpty
-                      ? 'Game over. Net worth ${money(s.player.equity)}.'
-                      : 'Scenario over. '
-                            '${s.objectives.where((o) => o.reached).length} of '
-                            '${s.objectives.length} crisis milestones hit.',
+              AppBanner(
+                s.objectives.isEmpty
+                    ? 'Game over. Net worth ${money(s.player.equity)}.'
+                    : 'Scenario over. '
+                          '${s.objectives.where((o) => o.reached).length} of '
+                          '${s.objectives.length} crisis milestones hit.',
+                action: TextButton(
+                  onPressed: widget.onExit,
+                  child: const Text('Menu'),
                 ),
-                actions: [
-                  TextButton(
-                    onPressed: widget.onExit,
-                    child: const Text('Menu'),
-                  ),
-                ],
               ),
             Expanded(child: body),
           ],
@@ -137,88 +131,84 @@ class TopBar extends StatelessWidget {
     final p = s.player;
     final running = sim.running;
     final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: scheme.surfaceContainerHighest,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.xs,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                IconButton.filled(
-                  key: const ValueKey('play'),
-                  tooltip: running ? 'Pause' : 'Play',
-                  visualDensity: VisualDensity.compact,
-                  onPressed: running
-                      ? sim.pause
-                      : s.done
-                      ? null
-                      : sim.play,
-                  icon: Icon(running ? Icons.pause : Icons.play_arrow),
-                ),
-                TextButton(
-                  onPressed: running || s.done ? null : () => sim.advance(1),
-                  child: const Text('+1h'),
-                ),
-                TextButton(
-                  onPressed: running || s.done ? null : () => sim.advance(8),
-                  child: const Text('+1d'),
-                ),
-                TextButton(
-                  key: const ValueKey('speed'),
-                  onPressed: () => sim.setSpeed(nextSpeed(sim.tps)),
-                  child: Text(speedLabel(sim.tps)),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(s.date, overflow: TextOverflow.ellipsis),
-                      LinearProgressIndicator(
-                        value: s.tick / (s.maxTicks < 1 ? 1 : s.maxTicks),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Cash ${money(p.cash)}',
-                    style: TextStyle(color: signColor(context, p.cash)),
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    'Net ${money(p.equity)}',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: signColor(context, p.equity)),
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    p.status != 'ACTIVE' ? p.status : 'Margin ${_margin(p)}',
-                    textAlign: TextAlign.end,
-                    style: TextStyle(
-                      color:
-                          p.status != 'ACTIVE' ||
-                              (p.marginRatio < 0.3 && p.totalDebt > 0)
-                          ? scheme.error
-                          : null,
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              IconButton.filled(
+                key: const ValueKey('play'),
+                tooltip: running ? 'Pause' : 'Play',
+                onPressed: running
+                    ? sim.pause
+                    : s.done
+                    ? null
+                    : sim.play,
+                icon: Icon(running ? Icons.pause : Icons.play_arrow),
+              ),
+              TextButton(
+                onPressed: running || s.done ? null : () => sim.advance(1),
+                child: const Text('+1h'),
+              ),
+              TextButton(
+                onPressed: running || s.done ? null : () => sim.advance(8),
+                child: const Text('+1d'),
+              ),
+              TextButton(
+                key: const ValueKey('speed'),
+                onPressed: () => sim.setSpeed(nextSpeed(sim.tps)),
+                child: Text(speedLabel(sim.tps)),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(s.date, overflow: TextOverflow.ellipsis),
+                    LinearProgressIndicator(
+                      value: s.tick / (s.maxTicks < 1 ? 1 : s.maxTicks),
                     ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Cash ${money(p.cash)}',
+                  style: TextStyle(color: signColor(context, p.cash)),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  'Net ${money(p.equity)}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: signColor(context, p.equity)),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  p.status != 'ACTIVE' ? p.status : 'Margin ${_margin(p)}',
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    color:
+                        p.status != 'ACTIVE' ||
+                            (p.marginRatio < 0.3 && p.totalDebt > 0)
+                        ? scheme.error
+                        : null,
                   ),
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -2,9 +2,9 @@
 /// (port of MarketWatch.tsx + InstrumentPanel.tsx, stacked for a phone).
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:margin_call/ui/format.dart';
 import 'package:margin_call/ui/snapshot.dart';
-import 'package:margin_call/ui/theme.dart';
 import 'package:margin_call/ui/widgets/common.dart';
 import 'package:margin_call/ui/widgets/depth_ladder.dart';
 import 'package:margin_call/ui/widgets/order_ticket.dart';
@@ -41,7 +41,6 @@ class _MarketsTabState extends State<MarketsTab> {
               child: ChoiceChip(
                 key: ValueKey('watch-${i.id}'),
                 showCheckmark: false,
-                visualDensity: VisualDensity.compact,
                 selected: i.id == s.selected,
                 onSelected: (_) {
                   _picked = null;
@@ -52,7 +51,12 @@ class _MarketsTabState extends State<MarketsTab> {
                     i.settledAt != null
                         ? '${i.symbol} expired'
                         : '${i.symbol} ${px(i.price)}',
-                    style: TextStyle(color: signColor(context, i.change)),
+                    // The picked chip is gold: its ink label must stay.
+                    style: TextStyle(
+                      color: i.id == s.selected
+                          ? null
+                          : signColor(context, i.change),
+                    ),
                   ),
                 ),
               ),

@@ -1,10 +1,10 @@
 /// Pick a crisis or continue a save (port of ScenarioPicker.tsx).
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:margin_call/engine/engine.dart';
 import 'package:margin_call/ui/free_play.dart';
 import 'package:margin_call/ui/saves.dart';
-import 'package:margin_call/ui/theme.dart';
 import 'package:margin_call/ui/widgets/common.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,14 +33,12 @@ class PickerScreen extends StatelessWidget {
               const SectionTitle('Continue a saved game'),
               PagedList(
                 count: saves.length,
-                rowHeight: 48,
+                rowHeight: 64,
                 maxRows: 2,
                 builder: (context, i) {
                   final s = saves[i];
                   return ListTile(
                     key: ValueKey('continue-${s.slot}'),
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
                     leading: const Icon(Icons.restore),
                     title: Text(s.slot),
                     subtitle: Text(_when(s.savedAt)),
@@ -51,36 +49,31 @@ class PickerScreen extends StatelessWidget {
             ],
             const SectionTitle('Scenarios'),
             for (final s in scenarios)
-              Card(
+              AppCard(
+                key: ValueKey('scenario-${s.id}'),
                 margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: InkWell(
-                  key: ValueKey('scenario-${s.id}'),
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  onTap: () => onPick(s.id),
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.sm),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                onTap: () => onPick(s.id),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            Expanded(child: Text(s.name, style: t.titleMedium)),
-                            Text(
-                              '${s.year} · '
-                              '${(s.durationTicks / ticksPerDay).round()} days',
-                              style: t.labelMedium?.copyWith(color: primary),
-                            ),
-                          ],
-                        ),
+                        Expanded(child: Text(s.name, style: t.titleMedium)),
                         Text(
-                          s.description,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: t.bodySmall,
+                          '${s.year} · '
+                          '${(s.durationTicks / ticksPerDay).round()} days',
+                          style: t.labelMedium?.copyWith(color: primary),
                         ),
                       ],
                     ),
-                  ),
+                    Text(
+                      s.description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.bodySmall,
+                    ),
+                  ],
                 ),
               ),
             const SectionTitle('Free play'),

@@ -1,13 +1,13 @@
 /// Root widget: picker <-> game, saves in shared_preferences.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:margin_call/engine/engine.dart';
 import 'package:margin_call/ui/controller.dart';
 import 'package:margin_call/ui/saves.dart';
 import 'package:margin_call/ui/screens/game_screen.dart';
 import 'package:margin_call/ui/screens/picker_screen.dart';
 import 'package:margin_call/ui/screens/save_sheet.dart';
-import 'package:margin_call/ui/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MarginCallApp extends StatelessWidget {
@@ -42,9 +42,7 @@ class _HomeState extends State<Home> {
     super.dispose();
   }
 
-  void _toast(String text) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text)));
+  void _toast(String text) => showToast(context, text);
 
   void _load(String slot) {
     final data = widget.store.read(slot);

@@ -3,9 +3,9 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:design_system/design_system.dart';
 import 'package:margin_call/engine/core/types.dart';
 import 'package:margin_call/ui/format.dart';
-import 'package:margin_call/ui/theme.dart';
 import 'package:margin_call/ui/widgets/common.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,6 +37,7 @@ class PriceChart extends StatelessWidget {
               : scheme.error,
           muted: scheme.onSurfaceVariant,
           grid: scheme.outline,
+          labels: Theme.of(context).textTheme.labelSmall,
         ),
       ),
     );
@@ -49,11 +50,15 @@ class ChartPainter extends CustomPainter {
     required this.line,
     required this.muted,
     required this.grid,
+    this.labels,
   });
   final List<Candle> candles;
   final Color line;
   final Color muted;
   final Color grid;
+
+  /// The theme's text style, which carries its font.
+  final TextStyle? labels;
 
   static const _pad = 52.0;
 
@@ -77,7 +82,10 @@ class ChartPainter extends CustomPainter {
       TextPainter(
           text: TextSpan(
             text: px(t),
-            style: TextStyle(color: muted, fontSize: AppTextSize.caption),
+            style: (labels ?? const TextStyle()).copyWith(
+              color: muted,
+              fontSize: AppTextSize.caption,
+            ),
           ),
           textDirection: TextDirection.ltr,
         )
