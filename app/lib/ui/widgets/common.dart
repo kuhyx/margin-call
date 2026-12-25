@@ -140,10 +140,10 @@ class SizedNum extends StatelessWidget {
   );
 }
 
-/// Content of any height that never scrolls: laid out at full width and, if
-/// taller than the space it is given, scaled down to fit.
-class FitBox extends StatelessWidget {
-  const FitBox({
+/// Content of any height, laid out at full width: what does not fit scrolls.
+/// Never scaled down, so every control keeps its size.
+class ScrollColumn extends StatelessWidget {
+  const ScrollColumn({
     required this.children,
     this.padding = const EdgeInsets.all(AppSpacing.md),
     super.key,
@@ -152,30 +152,21 @@ class FitBox extends StatelessWidget {
   final EdgeInsets padding;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, c) => FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.topCenter,
-      child: SizedBox(
-        width: c.maxWidth,
-        child: Padding(
-          padding: padding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
-          ),
-        ),
-      ),
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: padding,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
     ),
   );
 }
 
 /// A layout that fills its space (Expanded children) but needs at least
 /// [minHeight]: with less room (e.g. the keyboard is up) it is laid out at
-/// [minHeight] and scaled down instead of overflowing or scrolling.
-class MinFit extends StatelessWidget {
-  const MinFit({required this.minHeight, required this.child, super.key});
+/// [minHeight] and scrolls instead of overflowing.
+class MinScroll extends StatelessWidget {
+  const MinScroll({required this.minHeight, required this.child, super.key});
   final double minHeight;
   final Widget child;
 
@@ -183,10 +174,8 @@ class MinFit extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) => c.maxHeight >= minHeight
         ? child
-        : FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.topCenter,
-            child: SizedBox(width: c.maxWidth, height: minHeight, child: child),
+        : SingleChildScrollView(
+            child: SizedBox(height: minHeight, child: child),
           ),
   );
 }

@@ -30,34 +30,30 @@ class _MarketsTabState extends State<MarketsTab> {
   double? _picked;
   String _view = 'trade';
 
-  Widget _chips(Snapshot s) => SizedBox(
-    height: 48,
+  Widget _chips(Snapshot s) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
     child: Row(
       children: [
         for (final i in s.instruments)
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.xs),
-              child: ChoiceChip(
-                key: ValueKey('watch-${i.id}'),
-                showCheckmark: false,
-                selected: i.id == s.selected,
-                onSelected: (_) {
-                  _picked = null;
-                  widget.onSelect(i.id);
-                },
-                label: FittedBox(
-                  child: Text(
-                    i.settledAt != null
-                        ? '${i.symbol} expired'
-                        : '${i.symbol} ${px(i.price)}',
-                    // The picked chip is gold: its ink label must stay.
-                    style: TextStyle(
-                      color: i.id == s.selected
-                          ? null
-                          : signColor(context, i.change),
-                    ),
-                  ),
+          Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.xs),
+            child: ChoiceChip(
+              key: ValueKey('watch-${i.id}'),
+              showCheckmark: false,
+              selected: i.id == s.selected,
+              onSelected: (_) {
+                _picked = null;
+                widget.onSelect(i.id);
+              },
+              label: Text(
+                i.settledAt != null
+                    ? '${i.symbol} expired'
+                    : '${i.symbol} ${px(i.price)}',
+                // The picked chip is gold: its ink label must stay.
+                style: TextStyle(
+                  color: i.id == s.selected
+                      ? null
+                      : signColor(context, i.change),
                 ),
               ),
             ),
@@ -146,21 +142,14 @@ class _MarketsTabState extends State<MarketsTab> {
             ] else ...[
               const Hint('Tap a level to trade at its price.'),
               Expanded(
-                child: LayoutBuilder(
-                  builder: (context, c) => FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.topCenter,
-                    child: SizedBox(
-                      width: c.maxWidth,
-                      child: DepthLadder(
-                        depth: s.depth,
-                        levels: 6,
-                        onPrice: (p) => setState(() {
-                          _picked = p;
-                          _view = 'trade';
-                        }),
-                      ),
-                    ),
+                child: SingleChildScrollView(
+                  child: DepthLadder(
+                    depth: s.depth,
+                    levels: 6,
+                    onPrice: (p) => setState(() {
+                      _picked = p;
+                      _view = 'trade';
+                    }),
                   ),
                 ),
               ),
@@ -169,7 +158,7 @@ class _MarketsTabState extends State<MarketsTab> {
         ),
       );
     }
-    return MinFit(
+    return MinScroll(
       minHeight: 520,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(

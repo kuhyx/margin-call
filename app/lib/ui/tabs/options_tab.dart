@@ -120,7 +120,7 @@ class _OptionsTabState extends State<OptionsTab> {
       );
     }
 
-    return MinFit(
+    return MinScroll(
       minHeight: 420,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),

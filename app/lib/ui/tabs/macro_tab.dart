@@ -23,7 +23,7 @@ class _MacroTabState extends State<MacroTab> {
   Widget _economy(BuildContext context) {
     final s = widget.s;
     final counters = s.counters.entries.where((e) => e.value > 0).toList();
-    return FitBox(
+    return ScrollColumn(
       padding: EdgeInsets.zero,
       children: [
         for (final e in s.economies)
@@ -119,7 +119,7 @@ class _MacroTabState extends State<MacroTab> {
     final s = widget.s;
     final success = Theme.of(context).extension<AppStatusColors>()!.success;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    return FitBox(
+    return ScrollColumn(
       padding: EdgeInsets.zero,
       children: [
         Hint(

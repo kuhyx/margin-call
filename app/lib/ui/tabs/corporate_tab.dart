@@ -31,7 +31,7 @@ class _CorporateTabState extends State<CorporateTab> {
   Widget build(BuildContext context) {
     final s = widget.s;
     final co = s.companies.where((c) => c.id == _focus).firstOrNull;
-    return FitBox(
+    return ScrollColumn(
       children: [
         for (final c in s.companies)
           ListTile(

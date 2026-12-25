@@ -25,7 +25,7 @@ class PickerScreen extends StatelessWidget {
     final primary = Theme.of(context).colorScheme.primary;
     return Scaffold(
       body: SafeArea(
-        child: FitBox(
+        child: ScrollColumn(
           children: [
             Text('Margin Call', style: t.headlineMedium),
             const Hint('Pick a crisis. Trade through it, or cause it.'),

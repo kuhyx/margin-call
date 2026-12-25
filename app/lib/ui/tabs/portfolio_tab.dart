@@ -77,7 +77,7 @@ class _PortfolioTabState extends State<PortfolioTab> {
       );
     }
 
-    return MinFit(
+    return MinScroll(
       minHeight: 480,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),

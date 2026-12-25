@@ -63,12 +63,12 @@ void main() {
     expect(find.byType(Text), findsNothing);
   });
 
-  testWidgets('MinFit scales down below its minimum height', (t) async {
+  testWidgets('MinScroll scrolls below its minimum height', (t) async {
     Widget app(double h) => MaterialApp(
       home: Center(
         child: SizedBox(
           height: h,
-          child: const MinFit(
+          child: const MinScroll(
             minHeight: 300,
             child: Column(children: [Expanded(child: Text('fill'))]),
           ),
@@ -76,18 +76,18 @@ void main() {
       ),
     );
     await t.pumpWidget(app(400));
-    expect(find.byType(FittedBox), findsNothing);
+    expect(find.byType(SingleChildScrollView), findsNothing);
     await t.pumpWidget(app(100));
-    expect(find.byType(FittedBox), findsOneWidget);
+    expect(find.byType(SingleChildScrollView), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('FitBox never overflows', (t) async {
+  testWidgets('ScrollColumn never overflows', (t) async {
     await t.pumpWidget(
       MaterialApp(
         home: SizedBox(
           height: 100,
-          child: FitBox(
+          child: ScrollColumn(
             children: [for (var i = 0; i < 20; i++) Text('line $i')],
           ),
         ),
