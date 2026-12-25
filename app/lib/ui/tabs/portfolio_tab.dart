@@ -78,7 +78,7 @@ class _PortfolioTabState extends State<PortfolioTab> {
     }
 
     return MinScroll(
-      minHeight: 480,
+      minHeight: 536,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
@@ -152,29 +152,24 @@ class _PortfolioTabState extends State<PortfolioTab> {
             ),
             if (lender == null)
               const Hint('No bank lends in this scenario.')
-            else
+            else ...[
+              // A bank's name needs the whole width of a phone.
+              AppMenuField<String>(
+                key: const ValueKey('lender'),
+                initialValue: lender,
+                items: [
+                  for (final b in s.lenders)
+                    DropdownMenuItem(
+                      value: b.id,
+                      child: Text(b.name, overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: (v) => setState(() => _lender = v),
+              ),
+              const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
                   Expanded(
-                    child: AppMenuField<String>(
-                      key: const ValueKey('lender'),
-                      initialValue: lender,
-                      items: [
-                        for (final b in s.lenders)
-                          DropdownMenuItem(
-                            value: b.id,
-                            child: Text(
-                              b.name,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                      ],
-                      onChanged: (v) => setState(() => _lender = v),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  SizedBox(
-                    width: 110,
                     child: NumField(
                       controller: _amount,
                       label: 'Amount',
@@ -196,6 +191,7 @@ class _PortfolioTabState extends State<PortfolioTab> {
                   ),
                 ],
               ),
+            ],
           ],
         ),
       ),

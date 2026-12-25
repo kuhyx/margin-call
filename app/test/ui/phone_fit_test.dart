@@ -22,6 +22,13 @@ void noOverflow(WidgetTester t, String where) {
   );
 }
 
+/// The bank's field has a line of its own, so its name is not cut.
+void lenderFits(WidgetTester t, String where) {
+  final lender = find.byKey(const ValueKey('lender'));
+  if (lender.evaluate().isEmpty) return;
+  expect(t.getSize(lender).width, greaterThan(360), reason: where);
+}
+
 void main() {
   final ids = [for (final s in scenarios) s.id, 'free-US'];
   testWidgets('picker and every tab of every scenario draws', (t) async {
@@ -45,6 +52,7 @@ void main() {
         await t.tap(find.text(tab).last);
         await t.pumpAndSettle();
         noOverflow(t, '$id $tab');
+        if (tab == 'Portfolio') lenderFits(t, id);
       }
       await t.tap(find.text('Markets').last);
       await t.pumpAndSettle();
