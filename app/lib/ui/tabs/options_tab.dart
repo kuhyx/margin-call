@@ -137,9 +137,8 @@ class _OptionsTabState extends State<OptionsTab> {
                   children: [
                     SizedBox(
                       width: 170,
-                      child: DropdownButtonFormField<String>(
+                      child: AppMenuField<String>(
                         key: const ValueKey('underlying'),
-                        isExpanded: true,
                         initialValue: u.id,
                         items: [
                           for (final o in s.optionables)

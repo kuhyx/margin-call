@@ -225,7 +225,7 @@ class _CompanyActionsState extends State<CompanyActions> {
               children: [
                 SizedBox(
                   width: 140,
-                  child: DropdownButtonFormField<String>(
+                  child: AppMenuField<String>(
                     key: const ValueKey('merger-target'),
                     initialValue: tgt,
                     items: [
@@ -301,9 +301,8 @@ class _IncorporateState extends State<Incorporate> {
           ),
           SizedBox(
             width: 200,
-            child: DropdownButtonFormField<String>(
+            child: AppMenuField<String>(
               key: const ValueKey('jurisdiction'),
-              isExpanded: true,
               initialValue: _jur,
               items: [
                 for (final (id, label) in jurisdictionLabels)

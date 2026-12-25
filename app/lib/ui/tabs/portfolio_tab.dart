@@ -156,10 +156,9 @@ class _PortfolioTabState extends State<PortfolioTab> {
               Row(
                 children: [
                   Expanded(
-                    child: DropdownButtonFormField<String>(
+                    child: AppMenuField<String>(
                       key: const ValueKey('lender'),
                       initialValue: lender,
-                      isExpanded: true,
                       items: [
                         for (final b in s.lenders)
                           DropdownMenuItem(
