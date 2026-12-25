@@ -11,7 +11,7 @@
     "build": "npm run build -w @margin-call/gui",
     "preview": "npm run preview -w @margin-call/gui",
     "test": "npm run test --workspaces --if-present",
-    "typecheck": "npm run typecheck -w @margin-call/engine && npx tsc --noEmit -p packages/gui/tsconfig.json",
+    "typecheck": "tsc --noEmit -p packages/engine/tsconfig.json && tsc --noEmit -p packages/gui/tsconfig.json",
     "sim": "npm run sim -w @margin-call/engine --"
   }
 }
