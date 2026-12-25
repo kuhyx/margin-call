@@ -201,7 +201,7 @@ class PagedList extends StatefulWidget {
 }
 
 class _PagedListState extends State<PagedList> {
-  static const double _pager = AppButtonSize.normal;
+  static const double _pager = AppButtonSize.touch;
   int _page = 0;
 
   @override

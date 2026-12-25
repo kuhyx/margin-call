@@ -84,12 +84,10 @@ class _SaveSheetState extends State<SaveSheet> {
                   trailing: Wrap(
                     children: [
                       TextButton(
-                        style: AppButton.small,
                         onPressed: () => widget.onLoad(s.slot),
                         child: const Text('Load'),
                       ),
                       TextButton(
-                        style: AppButton.small,
                         onPressed: () => setState(() => _slot.text = s.slot),
                         child: const Text('Overwrite…'),
                       ),

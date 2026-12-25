@@ -5,7 +5,7 @@ export function MarketWatch({ s, onSelect }: { s: Snapshot; onSelect(id: string)
   return (
     <section className="card watch">
       <h3>Market watch</h3>
-      <table className="grid clickable">
+      <table className="grid">
         <thead>
           <tr>
             <th>Symbol</th>
@@ -16,7 +16,7 @@ export function MarketWatch({ s, onSelect }: { s: Snapshot; onSelect(id: string)
         </thead>
         <tbody>
           {s.instruments.map((i) => (
-            <tr key={i.id} className={i.id === s.selected ? 'sel' : ''} onClick={() => onSelect(i.id)} title={`${i.name} (${i.kind})`}>
+            <tr key={i.id} className="tap" aria-selected={i.id === s.selected} onClick={() => onSelect(i.id)} title={`${i.name} (${i.kind})`}>
               <td>
                 <div>{i.symbol}</div>
                 <div className="tiny muted">{i.kind}</div>

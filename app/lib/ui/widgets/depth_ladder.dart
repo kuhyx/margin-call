@@ -34,8 +34,7 @@ class DepthLadder extends StatelessWidget {
     ].reduce(math.max);
     final scheme = Theme.of(context).colorScheme;
     final success = Theme.of(context).extension<AppStatusColors>()!.success;
-    // one-look: an order book level is chart content that takes a tap
-    Widget level(DepthLevel l, {required bool bid}) => InkWell(
+    Widget level(DepthLevel l, {required bool bid}) => AppTap(
       key: ValueKey('${bid ? 'bid' : 'ask'}-${l.price}'),
       onTap: () => onPrice(l.price),
       child: Stack(

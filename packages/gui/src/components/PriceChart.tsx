@@ -7,7 +7,7 @@ const PAD = 36;
 
 /** SVG high/low bars with a close line, drawn from the tape candles. */
 export function PriceChart({ candles }: { candles: Snapshot['candles'] }) {
-  if (candles.length < 2) return <div className="chart empty muted">Waiting for trades…</div>;
+  if (candles.length < 2) return <div className="empty">Waiting for trades…</div>;
   const lo = Math.min(...candles.map((c) => c.low));
   const hi = Math.max(...candles.map((c) => c.high));
   const span = hi - lo || Math.abs(hi) * 0.01 || 1;

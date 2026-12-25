@@ -20,13 +20,13 @@ export function Portfolio({ s, run, onSelect }: { s: Snapshot; run(c: Command, l
       {s.positions.length === 0 ? (
         <p className="muted">No positions yet. Pick a market and place an order.</p>
       ) : (
-        <table className="grid clickable">
+        <table className="grid">
           <thead>
             <tr><th>Symbol</th><th className="num">Qty</th><th className="num">Avg</th><th className="num">Last</th><th className="num">P&amp;L</th><th /></tr>
           </thead>
           <tbody>
             {s.positions.map((pos) => (
-              <tr key={pos.id} onClick={() => onSelect(pos.id)}>
+              <tr key={pos.id} className="tap" onClick={() => onSelect(pos.id)}>
                 <td>{pos.symbol}</td>
                 <td className={`num ${signClass(pos.qty)}`}>{qty(pos.qty)}</td>
                 <td className="num">{px(pos.avgCost)}</td>

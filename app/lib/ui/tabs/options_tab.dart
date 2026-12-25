@@ -102,7 +102,6 @@ class _OptionsTabState extends State<OptionsTab> {
           children: [
             for (final (side, label) in [('BUY', 'Buy'), ('SELL', 'Write')])
               TextButton(
-                style: AppButton.small,
                 onPressed: ok
                     ? () => _trade(
                         o.underlyingId,

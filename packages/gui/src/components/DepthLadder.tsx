@@ -6,17 +6,17 @@ export function DepthLadder({ depth, onPrice }: { depth: Snapshot['depth']; onPr
   const asks = [...depth.asks].reverse();
   const max = Math.max(1, ...depth.asks.map((l) => l.qty), ...depth.bids.map((l) => l.qty));
   const row = (side: 'ask' | 'bid', l: { price: number; qty: number; orders: number }) => (
-    <tr key={`${side}${l.price}`} className={side} onClick={() => onPrice(l.price)} title="Click to use this price">
+    <tr key={`${side}${l.price}`} className={`tap ${side}`} onClick={() => onPrice(l.price)} title="Click to use this price">
       <td className="num">{side === 'bid' ? qty(l.qty) : ''}</td>
       <td className="num price">
-        <div className="bar" style={{ width: `${(l.qty / max) * 100}%` }} />
+        <div className="depth-fill" style={{ width: `${(l.qty / max) * 100}%` }} />
         {px(l.price)}
       </td>
       <td className="num">{side === 'ask' ? qty(l.qty) : ''}</td>
     </tr>
   );
   return (
-    <table className="grid ladder clickable">
+    <table className="grid ladder">
       <thead>
         <tr>
           <th className="num">Bid size</th>

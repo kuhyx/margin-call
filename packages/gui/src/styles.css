@@ -10,11 +10,9 @@ h3 { font-size: 16px; } h4 { font-size: var(--text-caption); color: var(--text-m
 input[type='number'] { width: 110px; }
 .pills { display: flex; flex-wrap: wrap; gap: 4px; }
 
-/* Tables: the look is shared, these two mark what a row click does and which market is open. */
 .grid { width: 100%; }
-.clickable tbody tr { cursor: pointer; }
-/* one-look: the shared table has no picked row; without a mark the open market is unknown */
-.grid tr.sel { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+/* The kind line under a symbol stays readable on the selected row's fill. */
+.grid tr[aria-selected='true'] .muted { color: inherit; }
 .kv { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; margin-bottom: 10px; }
 
 /* Scenario picker */
@@ -47,19 +45,18 @@ input[type='number'] { width: 110px; }
 .side .tabs > * { flex: 1; }
 
 .inst-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; } .big { font-size: var(--text-title); font-weight: 700; font-variant-numeric: tabular-nums; }
-.chart { width: 100%; height: 220px; display: block; background: var(--bg); border-radius: var(--radius-sm); margin: 8px 0; }
-.chart.empty { display: flex; align-items: center; justify-content: center; }
+.chart { width: 100%; height: 220px; display: block; margin: 8px 0; }
 .chart .gridline { stroke: var(--border); stroke-dasharray: 3 3; } .chart .axis { fill: var(--text-muted); font-size: 10px; }
 .chart .wick { stroke: var(--text-muted); stroke-width: 2; opacity: .45; } .chart .pline { fill: none; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
 .chart .pline.up { stroke: var(--success); } .chart .pline.down { stroke: var(--danger); }
 .inst-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px; }
-/* one-look: the order book ladder is a chart drawn as rows; a full table row per price level hides the depth */
+/* The order book ladder is a chart drawn as rows. */
 .ladder :is(th, td) { padding: 2px 6px; }
 .ladder .price { position: relative; }
-.ladder .bar { position: absolute; top: 2px; bottom: 2px; right: 0; opacity: .25; border-radius: 2px; }
-.ladder tr.ask .bar { background: var(--danger); } .ladder tr.bid .bar { background: var(--success); }
+.ladder .depth-fill { position: absolute; top: 2px; bottom: 2px; right: 0; opacity: .25; }
+.ladder tr.ask .depth-fill { background: var(--danger); } .ladder tr.bid .depth-fill { background: var(--success); }
 .ladder tr.ask .price { color: var(--danger); } .ladder tr.bid .price { color: var(--success); }
-/* one-look: chart content, the spread band between the two sides of the book */
+/* The spread band between the two sides of the book. */
 .ladder tr.spread td { text-align: center; color: var(--text-muted); font-size: var(--text-caption); background: var(--surface-2); }
 .ticket { display: flex; flex-direction: column; gap: 8px; } .ticket input { width: 100%; }
 .ticket .row > button { flex: 1; }

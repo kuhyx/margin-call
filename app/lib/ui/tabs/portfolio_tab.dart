@@ -59,7 +59,6 @@ class _PortfolioTabState extends State<PortfolioTab> {
               style: TextStyle(color: signColor(context, pos.pnl)),
             ),
             TextButton(
-              style: AppButton.small,
               onPressed: () => widget.run(
                 OrderCommand(
                   MarketOrderLoose(
@@ -140,7 +139,6 @@ class _PortfolioTabState extends State<PortfolioTab> {
                   title: Text('${money(l.principal)} @ ${pct(l.rate)}'),
                   subtitle: Text(l.id),
                   trailing: TextButton(
-                    style: AppButton.small,
                     onPressed: () => widget.run(
                       RepayLoanCommand(loanId: l.id),
                       'Repay ${l.id}',

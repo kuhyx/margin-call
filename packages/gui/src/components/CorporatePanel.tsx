@@ -12,13 +12,13 @@ export function CorporatePanel({ s, run }: { s: Snapshot; run: Run }) {
   return (
     <section className="card">
       <h3>Companies</h3>
-      <table className="grid clickable">
+      <table className="grid">
         <thead>
           <tr><th>Company</th><th className="num">Price</th><th className="num">Your stake</th><th>Status</th></tr>
         </thead>
         <tbody>
           {s.companies.map((c) => (
-            <tr key={c.id} className={c.id === focus ? 'sel' : ''} onClick={() => setFocus(c.id)}>
+            <tr key={c.id} className="tap" aria-selected={c.id === focus} onClick={() => setFocus(c.id)}>
               <td>{c.ticker} <span className="muted">{c.name}</span> {c.controlled && <span className="pill is-success">controlled</span>}</td>
               <td className="num">{px(c.price)}</td>
               <td className="num">{c.stake > 0 ? pct(c.stake, 1) : ''}</td>
