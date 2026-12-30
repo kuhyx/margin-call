@@ -74,7 +74,8 @@ input[type='number'] { width: 110px; }
 .saves { list-style: none; padding: 0; } .saves li { padding: 6px 0; border-bottom: 1px solid var(--border); }
 .toasts { position: fixed; bottom: 14px; right: 14px; display: flex; flex-direction: column; gap: 6px; z-index: 20; }
 .toasts > * { max-width: min(380px, calc(100vw - 28px)); }
-.ending { position: fixed; bottom: 0; left: 0; right: 0; justify-content: center; }
+.ending { position: fixed; bottom: 0; left: 0; right: 0; }
+.ending .list-row { justify-content: center; }
 
 @media (max-width: 1200px) { .layout { grid-template-columns: 300px 1fr; } .side { grid-column: 1 / -1; } }
 @media (max-width: 760px) {

@@ -81,8 +81,10 @@ export function App() {
             </div>
           </main>
           {s.tick >= s.maxTicks && (
-            <div className="banner is-info ending">
-              🏁 Over: ✓ {s.objectives.filter((o) => o.reached).length}/{s.objectives.length}
+            <div className="card ending">
+              <div className="list-row is-info">
+                🏁 Over: ✓ {s.objectives.filter((o) => o.reached).length}/{s.objectives.length}
+              </div>
             </div>
           )}
         </div>

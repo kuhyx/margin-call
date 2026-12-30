@@ -79,16 +79,21 @@ class _GameScreenState extends State<GameScreen> {
           children: [
             TopBar(s: s, sim: widget.sim),
             if (s.done)
-              AppBanner(
-                s.objectives.isEmpty
-                    ? 'Over: ${money(s.player.equity)}'
-                    : 'Over: ✓ '
-                          '${s.objectives.where((o) => o.reached).length}/'
-                          '${s.objectives.length}',
-                icon: Icons.flag,
-                action: TextButton(
-                  onPressed: widget.onExit,
-                  child: const Text('Menu'),
+              AppCard(
+                padding: EdgeInsets.zero,
+                child: ListTile(
+                  leading: Icon(Icons.flag, color: AppPillTone.info.color),
+                  title: Text(
+                    s.objectives.isEmpty
+                        ? 'Over: ${money(s.player.equity)}'
+                        : 'Over: ✓ '
+                              '${s.objectives.where((o) => o.reached).length}/'
+                              '${s.objectives.length}',
+                  ),
+                  trailing: TextButton(
+                    onPressed: widget.onExit,
+                    child: const Text('Menu'),
+                  ),
                 ),
               ),
             Expanded(child: body),
