@@ -1,5 +1,6 @@
 // Every screen draws on a Pixel 6a (411 x 891 logical px) with no overflow.
 // Controls keep their size: what does not fit scrolls.
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:margin_call/engine/engine.dart';
 import 'package:margin_call/ui/app.dart';
@@ -26,7 +27,10 @@ void noOverflow(WidgetTester t, String where) {
 void lenderFits(WidgetTester t, String where) {
   final lender = find.byKey(const ValueKey('lender'));
   if (lender.evaluate().isEmpty) return;
-  expect(t.getSize(lender).width, greaterThan(360), reason: where);
+  final names = find.descendant(of: lender, matching: find.byType(RichText));
+  for (final name in t.renderObjectList<RenderParagraph>(names)) {
+    expect(name.didExceedMaxLines, isFalse, reason: where);
+  }
 }
 
 void main() {

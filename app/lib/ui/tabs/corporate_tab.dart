@@ -223,17 +223,15 @@ class _CompanyActionsState extends State<CompanyActions> {
           if (action == 'merger' && tgt != null)
             Gap(
               children: [
-                SizedBox(
-                  width: 140,
-                  child: AppMenuField<String>(
-                    key: const ValueKey('merger-target'),
-                    initialValue: tgt,
-                    items: [
-                      for (final o in others)
-                        DropdownMenuItem(value: o.id, child: Text(o.ticker)),
-                    ],
-                    onChanged: (v) => setState(() => _target = v),
-                  ),
+                AppMenuField<String>(
+                  key: const ValueKey('merger-target'),
+                  tooltip: 'Target',
+                  initialValue: tgt,
+                  items: [
+                    for (final o in others)
+                      DropdownMenuItem(value: o.id, child: Text(o.ticker)),
+                  ],
+                  onChanged: (v) => setState(() => _target = v),
                 ),
                 OutlinedButton(
                   onPressed: () => run(
@@ -295,23 +293,21 @@ class _IncorporateState extends State<Incorporate> {
               decoration: const InputDecoration(labelText: 'Ticker'),
             ),
           ),
-          SizedBox(
-            width: 200,
-            child: AppMenuField<String>(
-              key: const ValueKey('jurisdiction'),
-              initialValue: _jur,
-              items: [
-                for (final (id, label) in jurisdictionLabels)
-                  DropdownMenuItem(
-                    value: id,
-                    child: Text(
-                      '$label ${pct(jurisdictions[id]!.corporateRate, 0)}',
-                      overflow: TextOverflow.ellipsis,
-                    ),
+          AppMenuField<String>(
+            key: const ValueKey('jurisdiction'),
+            tooltip: 'Jurisdiction',
+            initialValue: _jur,
+            items: [
+              for (final (id, label) in jurisdictionLabels)
+                DropdownMenuItem(
+                  value: id,
+                  child: Text(
+                    '$label ${pct(jurisdictions[id]!.corporateRate, 0)}',
+                    overflow: TextOverflow.ellipsis,
                   ),
-              ],
-              onChanged: (v) => setState(() => _jur = v!),
-            ),
+                ),
+            ],
+            onChanged: (v) => setState(() => _jur = v!),
           ),
           SizedNum(_cap, 'Capital', width: 140),
           FilledButton(

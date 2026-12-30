@@ -130,23 +130,21 @@ class _OptionsTabState extends State<OptionsTab> {
               children: [
                 Gap(
                   children: [
-                    SizedBox(
-                      width: 170,
-                      child: AppMenuField<String>(
-                        key: const ValueKey('underlying'),
-                        initialValue: u.id,
-                        items: [
-                          for (final o in s.optionables)
-                            DropdownMenuItem(
-                              value: o.id,
-                              child: Text(
-                                o.name,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                    AppMenuField<String>(
+                      key: const ValueKey('underlying'),
+                      tooltip: 'Underlying',
+                      initialValue: u.id,
+                      items: [
+                        for (final o in s.optionables)
+                          DropdownMenuItem(
+                            value: o.id,
+                            child: Text(
+                              o.name,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                        ],
-                        onChanged: (v) => setState(() => _und = v),
-                      ),
+                          ),
+                      ],
+                      onChanged: (v) => setState(() => _und = v),
                     ),
                     SegmentedButton<String>(
                       showSelectedIcon: false,

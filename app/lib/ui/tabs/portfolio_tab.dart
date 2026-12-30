@@ -151,17 +151,21 @@ class _PortfolioTabState extends State<PortfolioTab> {
               const Hint('Unavailable')
             else ...[
               // A bank's name needs the whole width of a phone.
-              AppMenuField<String>(
-                key: const ValueKey('lender'),
-                initialValue: lender,
-                items: [
-                  for (final b in s.lenders)
-                    DropdownMenuItem(
-                      value: b.id,
-                      child: Text(b.name, overflow: TextOverflow.ellipsis),
-                    ),
-                ],
-                onChanged: (v) => setState(() => _lender = v),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: AppMenuField<String>(
+                  key: const ValueKey('lender'),
+                  tooltip: 'Lender',
+                  initialValue: lender,
+                  items: [
+                    for (final b in s.lenders)
+                      DropdownMenuItem(
+                        value: b.id,
+                        child: Text(b.name, overflow: TextOverflow.ellipsis),
+                      ),
+                  ],
+                  onChanged: (v) => setState(() => _lender = v),
+                ),
               ),
               const SizedBox(height: AppSpacing.sm),
               Row(
