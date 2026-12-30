@@ -21,6 +21,7 @@ export function MacroPanel({ s }: { s: Snapshot }) {
           ))}
         </tbody>
       </table>
+      <p className="tiny muted">Taylor: r = r* + π + 0.5(π − π*) + 0.5·y</p>
       {counters.length > 0 && (
         <>
           <h4>Counters</h4>

@@ -43,6 +43,7 @@ class _MacroTabState extends State<MacroTab> {
               if (e.fx case final fx?) ..._fx(context, e, fx),
             ],
           ),
+        const Hint('Taylor: r = r* + π + 0.5(π − π*) + 0.5·y'),
         if (counters.isNotEmpty) ...[
           const SectionTitle('Counters'),
           Gap(
