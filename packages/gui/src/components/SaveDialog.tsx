@@ -17,14 +17,13 @@ export function SaveDialog({ version, onSave, onLoad, onClose }: Props) {
     <div className="scrim" onClick={onClose}>
       <div className="dialog" onClick={(e) => e.stopPropagation()}>
         <div className="row between">
-          <h3>Save / Load</h3>
+          <h3>Saves</h3>
           <button className="icon-btn" onClick={onClose} aria-label="Close" title="Close">✕</button>
         </div>
         <div className="row">
-          <input value={slot} onChange={(e) => setSlot(e.target.value)} placeholder="Slot name" />
-          <button className="btn-primary" disabled={!slot.trim()} onClick={() => onSave(slot.trim())}>Save here</button>
+          <input value={slot} onChange={(e) => setSlot(e.target.value)} placeholder="Slot" />
+          <button className="btn-primary" disabled={!slot.trim()} onClick={() => onSave(slot.trim())}>Save</button>
         </div>
-        {saves.length === 0 && <p className="muted">No saves yet.</p>}
         <ul className="saves">
           {saves.map((s) => (
             <li key={s.slot} className="row between">

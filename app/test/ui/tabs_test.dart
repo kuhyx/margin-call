@@ -4,6 +4,7 @@ import 'package:margin_call/ui/snapshot.dart';
 import 'package:margin_call/ui/tabs/macro_tab.dart';
 import 'package:margin_call/ui/tabs/markets_tab.dart';
 import 'package:margin_call/ui/tabs/portfolio_tab.dart';
+import 'package:margin_call/ui/widgets/order_ticket.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers.dart';
@@ -30,13 +31,13 @@ void main() {
       expect(find.text('${first.symbol} · ${first.name}'), findsOneWidget);
       await t.tap(find.byKey(ValueKey('watch-${s.instruments.last.id}')));
       expect(selected, [s.instruments.last.id]);
-      await t.tap(find.text('Order book'));
+      await t.tap(find.text('Book'));
       await t.pump();
-      expect(find.text('Order ticket'), findsNothing);
+      expect(find.byType(OrderTicket), findsNothing);
       await t.tap(find.byKey(const ValueKey('bid-0.5')));
       await t.pump();
-      expect(find.text('Order ticket'), findsOneWidget);
-      expect(find.widgetWithText(TextField, 'Limit price'), findsOneWidget);
+      expect(find.byType(OrderTicket), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Limit'), findsOneWidget);
       await t.tap(find.text('Buy'));
       final o = (runs.commands.single as OrderCommand).order;
       expect((o as LimitOrderLoose).price, 0.5);
@@ -48,7 +49,7 @@ void main() {
       giveUnits(w, playerAccountId(w), id, 25, 1);
       final s = snap(w);
       await pumpBody(t, MarketsTab(s: s, run: Runs().call, onSelect: (_) {}));
-      expect(find.textContaining('you hold 25'), findsOneWidget);
+      expect(find.textContaining('held 25'), findsOneWidget);
     });
 
     testWidgets('no listed instruments', (t) async {
@@ -60,7 +61,7 @@ void main() {
         t,
         MarketsTab(s: snap(w), run: Runs().call, onSelect: (_) {}),
       );
-      expect(find.text('No listed instruments.'), findsOneWidget);
+      expect(find.text('Empty'), findsOneWidget);
     });
   });
 
@@ -70,7 +71,7 @@ void main() {
       final s = snap(w);
       final runs = Runs();
       await pumpBody(t, PortfolioTab(s: s, run: runs.call, onSelect: (_) {}));
-      expect(find.textContaining('No positions yet'), findsOneWidget);
+      expect(find.textContaining('Empty'), findsOneWidget);
       await typeInto(t, 'Amount', '0');
       expect(pressedOf(t, 'Borrow'), isNull);
       await typeInto(t, 'Amount', '5000');
@@ -126,7 +127,7 @@ void main() {
         t,
         PortfolioTab(s: snap(w), run: Runs().call, onSelect: (_) {}),
       );
-      expect(find.text('No bank lends in this scenario.'), findsOneWidget);
+      expect(find.text('Unavailable'), findsOneWidget);
       expect(find.text('—'), findsOneWidget);
     });
   });
@@ -135,15 +136,15 @@ void main() {
     testWidgets('economies, quiet wire, no counters', (t) async {
       final w = world('crash-1929');
       await pumpBody(t, MacroTab(s: snap(w)));
-      expect(find.text('Crisis counters'), findsNothing);
+      expect(find.text('Counters'), findsNothing);
       final e = w.economies.values.first;
       expect(find.text('${e.name} · ${e.currency}'), findsOneWidget);
-      await t.tap(find.text('News wire'));
+      await t.tap(find.text('News'));
       await t.pump();
-      expect(find.text('Quiet so far.'), findsOneWidget);
+      expect(find.text('Quiet'), findsOneWidget);
       await t.tap(find.text('Goals'));
       await t.pump();
-      expect(find.text('0 of 3 crisis milestones hit.'), findsOneWidget);
+      expect(find.text('✓ 0/3'), findsOneWidget);
       expect(find.byIcon(Icons.radio_button_unchecked), findsNWidgets(3));
     });
 
@@ -155,7 +156,7 @@ void main() {
       emit(w, 'C', 'boom', null, 'critical');
       await pumpBody(t, MacroTab(s: snap(w)));
       expect(find.text('marginCalls: 4'), findsOneWidget);
-      await t.tap(find.text('News wire'));
+      await t.tap(find.text('News'));
       await t.pump();
       expect(find.byIcon(Icons.info_outline), findsOneWidget);
       expect(find.byIcon(Icons.error_outline), findsOneWidget);

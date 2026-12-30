@@ -21,7 +21,7 @@ class PriceChart extends StatelessWidget {
     if (candles.length < 2) {
       return SizedBox(
         height: height,
-        child: const Center(child: Hint('Waiting for trades…')),
+        child: const Center(child: Hint('Waiting…')),
       );
     }
     final scheme = Theme.of(context).colorScheme;

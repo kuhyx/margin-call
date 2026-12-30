@@ -41,17 +41,17 @@ void main() {
   ) async {
     await t.pumpWidget(rows(3, height: 200));
     expect(find.text('row 2'), findsOneWidget);
-    expect(find.byTooltip('Next page'), findsNothing);
+    expect(find.byTooltip('Next'), findsNothing);
     await t.pumpWidget(rows(7, height: 200));
     // (200 - 40) / 50 = 3 rows per page.
     expect(find.text('1–3 of 7'), findsOneWidget);
-    await t.tap(find.byTooltip('Next page'));
+    await t.tap(find.byTooltip('Next'));
     await t.pump();
     expect(find.text('row 3'), findsOneWidget);
-    await t.tap(find.byTooltip('Next page'));
+    await t.tap(find.byTooltip('Next'));
     await t.pump();
     expect(find.text('7–7 of 7'), findsOneWidget);
-    await t.tap(find.byTooltip('Previous page'));
+    await t.tap(find.byTooltip('Previous'));
     await t.pump();
     expect(find.text('4–6 of 7'), findsOneWidget);
   });
@@ -128,7 +128,7 @@ void main() {
       await t.tap(find.text('Goals'));
       await t.pump();
       expect(
-        find.text('Free play: no milestones, just markets.'),
+        find.text('Sandbox'),
         findsOneWidget,
       );
     });

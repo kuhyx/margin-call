@@ -9,3 +9,14 @@ summary = "Single-player war on Wall Street: raid firms, short banks, survive re
 kind = "game"
 build = "scripts/build_site_app.sh"
 dist = "packages/gui/dist"
+
+[one_word]
+names = ["Margin Call", "Raider Holdings"]
+# Story of the crises: news headlines, scenario briefs and goals.
+# free_play.dart only builds the sandbox world and its one headline.
+content = [
+  "app/lib/engine/scenarios/presets/**",
+  "packages/engine/src/scenarios/presets/**",
+  "app/lib/ui/free_play.dart",
+]
+reason = "crisis news, briefs and goals are the story the game is about"

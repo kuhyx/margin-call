@@ -91,7 +91,7 @@ class _MarketsTabState extends State<MarketsTab> {
     final inst = s.selectedRow;
     final Widget main;
     if (inst == null) {
-      main = const Hint('No listed instruments.');
+      main = const Hint('Empty');
     } else if (inst.settledAt != null) {
       main = Expanded(
         child: Column(
@@ -101,10 +101,7 @@ class _MarketsTabState extends State<MarketsTab> {
               '${inst.symbol} · ${inst.name}',
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            Hint(
-              'Expired. Settled at ${px(inst.settledAt!)}; it no longer '
-              'trades. Trade the next contract instead.',
-            ),
+            Hint('Expired: ${px(inst.settledAt!)}'),
             Expanded(child: PriceChart(candles: s.candles, height: null)),
           ],
         ),
@@ -117,13 +114,13 @@ class _MarketsTabState extends State<MarketsTab> {
             _header(inst),
             Hint(
               '${pct(inst.change)} today · ${inst.kind}'
-              '${inst.held != 0 ? ' · you hold ${qty(inst.held)}' : ''}',
+              '${inst.held != 0 ? ' · held ${qty(inst.held)}' : ''}',
             ),
             SegmentedButton<String>(
               showSelectedIcon: false,
               segments: const [
                 ButtonSegment(value: 'trade', label: Text('Trade')),
-                ButtonSegment(value: 'book', label: Text('Order book')),
+                ButtonSegment(value: 'book', label: Text('Book')),
               ],
               selected: {_view},
               onSelectionChanged: (v) => setState(() => _view = v.first),
@@ -132,7 +129,6 @@ class _MarketsTabState extends State<MarketsTab> {
             if (_view == 'trade') ...[
               Expanded(child: PriceChart(candles: s.candles, height: null)),
               const SizedBox(height: AppSpacing.sm),
-              const Text('Order ticket'),
               OrderTicket(
                 key: ValueKey('ticket-${inst.id}'),
                 inst: inst,
@@ -140,7 +136,6 @@ class _MarketsTabState extends State<MarketsTab> {
                 pickedPrice: _picked,
               ),
             ] else ...[
-              const Hint('Tap a level to trade at its price.'),
               Expanded(
                 child: SingleChildScrollView(
                   child: DepthLadder(

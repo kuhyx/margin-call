@@ -21,17 +21,17 @@ void main() {
       final w = world('crash-1929');
       final runs = Runs();
       await pumpBody(t, CorporateTab(s: snap(w), run: runs.call));
-      expect(find.text('Tender offer'), findsNothing);
+      expect(find.text('Tender'), findsNothing);
       await t.tap(find.byKey(const ValueKey('co-RCA')));
       await t.pump();
-      await typeInto(t, 'Price / share', '50');
-      await typeInto(t, 'Max shares', '1000');
+      await typeInto(t, 'Price', '50');
+      await typeInto(t, 'Shares', '1000');
       await t.tap(find.text('Launch'));
       final c = runs.commands.single as TenderOfferCommand;
       expect(c.targetCompanyId, 'RCA');
       expect(c.price, 50);
       expect(c.maxShares, 1000);
-      expect(find.text('Dividend'), findsNothing);
+      expect(find.text(r'$/share'), findsNothing);
     });
 
     testWidgets('controlled company: every action', (t) async {
@@ -41,23 +41,23 @@ void main() {
       expect(s.companies.firstWhere((c) => c.id == 'RCA').controlled, isTrue);
       final runs = Runs();
       await pumpBody(t, CorporateTab(s: s, run: runs.call));
-      expect(find.textContaining('controlled · your stake'), findsOneWidget);
+      expect(find.textContaining('controlled · stake'), findsOneWidget);
       expect(find.textContaining('BANKRUPT'), findsOneWidget);
       await t.tap(find.byKey(const ValueKey('co-RCA')));
       await t.pump();
-      expect(find.text('Tender offer'), findsNothing);
-      await typeInto(t, 'Per share', 'x'); // unparsable -> 0
+      expect(find.text('Tender'), findsNothing);
+      await typeInto(t, r'$/share', 'x'); // unparsable -> 0
       await t.tap(find.text('Set'));
-      await typeInto(t, 'Per share', '0.5');
-      await t.tap(find.text('Pay special'));
+      await typeInto(t, r'$/share', '0.5');
+      await t.tap(find.text('Special'));
       await t.tap(find.text('Debt'));
       await t.pump();
       await t.tap(find.text('5y bond'));
-      await t.tap(find.text('LBO loan'));
+      await t.tap(find.text('LBO'));
       await t.tap(find.text('Strip'));
       await t.pump();
       await typeInto(t, 'Fraction 0–1', '0.4');
-      await t.tap(find.text('Sell off'));
+      await t.tap(find.text('Sell'));
       await t.tap(find.text('Merger'));
       await t.pump();
       await pickDropdown(t, const ValueKey('merger-target'), 'BUS');
@@ -84,10 +84,10 @@ void main() {
       await t.pump();
       expect(find.text('Strip'), findsOneWidget);
       expect(find.text('Merger'), findsNothing);
-      expect(find.text('Incorporate a company'), findsNothing);
+      expect(find.byType(Incorporate), findsNothing);
       await t.tap(find.byKey(const ValueKey('co-new')));
       await t.pump();
-      expect(find.text('Incorporate a company'), findsOneWidget);
+      expect(find.byType(Incorporate), findsOneWidget);
     });
 
     testWidgets('incorporate a holding company', (t) async {
@@ -98,8 +98,8 @@ void main() {
       );
       await typeInto(t, 'Name', ' Shell Co ');
       await typeInto(t, 'Ticker', 'shl');
-      await typeInto(t, 'Initial capital', '');
-      await pickDropdown(t, const ValueKey('jurisdiction'), 'Offshore haven');
+      await typeInto(t, 'Capital', '');
+      await pickDropdown(t, const ValueKey('jurisdiction'), 'Offshore 0%');
       await t.tap(find.text('Incorporate'));
       final c = runs.commands.single as IncorporateCommand;
       expect(c.name, 'Shell Co');
@@ -117,7 +117,7 @@ void main() {
         t,
         OptionsTab(s: snap(world('crash-1929')), run: Runs().call),
       );
-      expect(find.text('No options dealer in this scenario.'), findsOneWidget);
+      expect(find.text('Unavailable'), findsOneWidget);
     });
 
     testWidgets('new series: strike, expiry, buy and write', (t) async {
@@ -126,7 +126,7 @@ void main() {
       final u = s.optionables.single;
       final runs = Runs();
       await pumpBody(t, OptionsTab(s: s, run: runs.call));
-      expect(find.text('No series open yet. Open one above.'), findsOneWidget);
+      expect(find.text('Empty'), findsOneWidget);
       await typeInto(t, '× spot', '0');
       expect(find.text('K=1'), findsOneWidget);
       await typeInto(t, '× spot', 'x'); // unparsable -> 1x spot

@@ -335,16 +335,16 @@ InstrumentRow _row(WorldState w, Account acct, Instrument i) {
   );
 }
 
-/// The carry trade in one line: a short pays the currency's base rate plus
-/// the borrow spreads; the proceeds (home cash) earn the home rate.
+/// The carry trade, a year: a short pays the currency's base rate plus the
+/// borrow spreads and earns the home rate on the proceeds; holding earns the
+/// currency's rate.
 String _carry(WorldState w, Account acct, FxSpotInstrument i) {
   final base = riskFreeRate(w, i.baseEconomyId);
   final home = numeraireEconomy(w).baseRate;
   final dep = w.config.depositSpread;
   final borrow = base + i.borrowSpread + acct.margin.borrowSpread;
-  return 'Shorting ${i.baseCurrency} borrows it at ${pct(borrow)} a year and '
-      'the proceeds earn ${pct(math.max(0, home - dep))}; holding it earns '
-      '${pct(math.max(0, base - dep))}.';
+  return 'Short −${pct(borrow)} +${pct(math.max(0, home - dep))} /y\n'
+      'Hold +${pct(math.max(0, base - dep))} /y';
 }
 
 /// Visible units resting on [side] of [id]'s book (0 without a book).

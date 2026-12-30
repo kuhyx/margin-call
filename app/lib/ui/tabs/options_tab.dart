@@ -61,7 +61,7 @@ class _OptionsTabState extends State<OptionsTab> {
   Widget build(BuildContext context) {
     final s = widget.s;
     if (s.optionables.isEmpty) {
-      return const Center(child: Hint('No options dealer in this scenario.'));
+      return const Center(child: Hint('Unavailable'));
     }
     final ok = (parseNum(_contracts.text) ?? 0) > 0;
     final u =
@@ -91,7 +91,7 @@ class _OptionsTabState extends State<OptionsTab> {
           maxLines: 1,
         ),
         subtitle: Text(
-          'bid ${px(o.bid)} · ask ${px(o.ask)} · IV ${pct(o.iv, 0)}'
+          '${px(o.bid)} / ${px(o.ask)} · σ ${pct(o.iv, 0)}'
           ' · Δ ${jsFixed(o.delta, 2)}'
           '${o.held != 0 ? ' · held ${qty(o.held)}' : ''}',
           maxLines: 1,
@@ -128,10 +128,6 @@ class _OptionsTabState extends State<OptionsTab> {
           children: [
             Panel(
               children: [
-                Text(
-                  'New series',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
                 Gap(
                   children: [
                     SizedBox(
@@ -217,7 +213,7 @@ class _OptionsTabState extends State<OptionsTab> {
                 ),
               ],
             ),
-            if (rows.isEmpty) const Hint('No series open yet. Open one above.'),
+            if (rows.isEmpty) const Hint('Empty'),
             Expanded(
               child: PagedList(
                 count: rows.length,

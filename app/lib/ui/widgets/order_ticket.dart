@@ -11,19 +11,11 @@ import 'package:margin_call/ui/snapshot.dart';
 import 'package:margin_call/ui/widgets/common.dart';
 import 'package:material_ui/material_ui.dart';
 
-const orderTypes = <(String, String, String)>[
-  (
-    'MARKET',
-    'Market',
-    'Fill now against resting orders; any unfilled rest is cancelled.',
-  ),
-  ('LIMIT', 'Limit', 'Rest in the book at your price or better.'),
-  (
-    'STOP_LOSS',
-    'Stop',
-    'Becomes a market order once the last trade crosses the stop.',
-  ),
-  ('ICEBERG', 'Iceberg', 'A limit order that only shows part of its size.'),
+const orderTypes = <(String, String, String, AppDemo)>[
+  ('MARKET', 'Market', 'Now', AppDemo.done),
+  ('LIMIT', 'Limit', 'Wait', AppDemo.later),
+  ('STOP_LOSS', 'Stop', 'Trigger', AppDemo.timer),
+  ('ICEBERG', 'Iceberg', 'Hidden', AppDemo.hide),
 ];
 
 class OrderTicket extends StatefulWidget {
@@ -109,23 +101,18 @@ class _OrderTicketState extends State<OrderTicket> {
   void _press(String side) {
     if (!_over(side)) return _submit(side);
     final m = _max(side);
-    final verb = side == 'BUY' ? 'buy' : 'sell';
     if (_empty(side)) {
-      final who = side == 'BUY' ? 'selling' : 'bidding for';
-      setState(
-        () => _note =
-            'Nobody is $who ${widget.inst.symbol} right now. Use a Limit '
-            'order to wait in the book, or advance the clock.',
-      );
+      final who = side == 'BUY' ? 'Sellers' : 'Buyers';
+      setState(() => _note = '$who: 0');
       return;
     }
     if (m <= 0) {
-      setState(() => _note = 'You cannot $verb any now.');
+      setState(() => _note = 'Max: 0');
       return;
     }
     _qty.text = jsStr(m);
     _submit(side);
-    setState(() => _note = 'You can $verb at most ${qty(m)}; sent ${qty(m)}.');
+    setState(() => _note = 'Capped: ${qty(m)}');
   }
 
   void _submit(String side) {
@@ -164,20 +151,21 @@ class _OrderTicketState extends State<OrderTicket> {
   @override
   Widget build(BuildContext context) {
     final valid = _valid;
-    final help = orderTypes.firstWhere((t) => t.$1 == _type).$3;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SegmentedButton<String>(
           showSelectedIcon: false,
           segments: [
-            for (final (id, label, _) in orderTypes)
-              ButtonSegment(value: id, label: Text(label)),
+            for (final (id, label, word, demo) in orderTypes)
+              ButtonSegment(
+                value: id,
+                label: AppTip(word: word, demo: demo, child: Text(label)),
+              ),
           ],
           selected: {_type},
           onSelectionChanged: (s) => setState(() => _type = s.first),
         ),
-        Hint(help),
         Gap(
           children: [
             SizedBox(
@@ -203,7 +191,7 @@ class _OrderTicketState extends State<OrderTicket> {
                 width: 120,
                 child: NumField(
                   controller: _price,
-                  label: _type == 'STOP_LOSS' ? 'Stop price' : 'Limit price',
+                  label: _type == 'STOP_LOSS' ? 'Stop' : 'Limit',
                   onChanged: (_) => setState(() {}),
                 ),
               ),
@@ -212,7 +200,7 @@ class _OrderTicketState extends State<OrderTicket> {
                 width: 120,
                 child: NumField(
                   controller: _show,
-                  label: 'Visible size',
+                  label: 'Visible',
                   onChanged: (_) => setState(() {}),
                 ),
               ),
@@ -237,7 +225,7 @@ class _OrderTicketState extends State<OrderTicket> {
                 when: _over('SELL'),
                 child: OutlinedButton(
                   onPressed: valid ? () => _press('SELL') : null,
-                  child: const Text('Sell / Short'),
+                  child: Text(widget.inst.held > 0 ? 'Sell' : 'Short'),
                 ),
               ),
             ),

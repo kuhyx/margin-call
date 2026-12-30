@@ -5,7 +5,7 @@ import { pct, px, qty } from '../format';
 
 export function OptionsChain({ s, run }: { s: Snapshot; run(c: Command, label: string): void }) {
   const [n, setN] = useState('10');
-  if (s.optionables.length === 0) return <section className="card"><h3>Options chain</h3><p className="muted">No options dealer in this scenario.</p></section>;
+  if (s.optionables.length === 0) return <section className="card"><h3>Options</h3><p className="muted">Unavailable</p></section>;
   const contracts = Number(n);
   const trade = (o: Snapshot['options'][number], side: 'BUY' | 'SELL') =>
     run(
@@ -16,11 +16,11 @@ export function OptionsChain({ s, run }: { s: Snapshot; run(c: Command, label: s
   return (
     <section className="card">
       <div className="row between">
-        <h3>Options chain</h3>
+        <h3>Options</h3>
         <label className="row">Contracts <input type="number" min={1} value={n} onChange={(e) => setN(e.target.value)} style={{ width: 70 }} /></label>
       </div>
       <NewSeries s={s} contracts={contracts} run={run} />
-      {rows.length === 0 ? <p className="muted">No series open yet. Open one above.</p> : <table className="grid">
+      {rows.length === 0 ? <p className="muted">Empty</p> : <table className="grid">
         <thead>
           <tr><th>Series</th><th className="num">Bid</th><th className="num">Ask</th><th className="num">IV</th><th className="num">Δ</th><th className="num">Held</th><th /></tr>
         </thead>

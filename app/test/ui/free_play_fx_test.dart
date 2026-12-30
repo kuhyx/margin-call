@@ -26,7 +26,7 @@ void main() {
     ost.fx!.reserves = ost.fx!.initialReserves * 0.3;
     ost.policyMode = 'PEG_DEFENSE';
     await pumpBody(t, MacroTab(s: makeSnapshot(w, null)));
-    expect(find.text('Peg band'), findsOneWidget);
+    expect(find.text('Band'), findsOneWidget);
     expect(find.text('Reserves'), findsOneWidget);
     expect(find.text('Defense'), findsOneWidget);
     expect(find.text('floating'), findsOneWidget);
@@ -34,7 +34,7 @@ void main() {
       ..regime = 'FREE_FLOATING'
       ..snapped = true;
     await pumpBody(t, MacroTab(s: makeSnapshot(w, null)));
-    expect(find.text('peg broken, floating'), findsOneWidget);
+    expect(find.text('broken'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 
@@ -42,9 +42,9 @@ void main() {
     final w = buildFreePlay(freeCountries.first);
     final s = makeSnapshot(w, 'FX:OSK');
     final row = s.instruments.firstWhere((i) => i.id == 'FX:OSK');
-    expect(row.carry, contains('Shorting OSK borrows it at'));
+    expect(row.carry, contains('Short −'));
     expect(s.instruments.first.carry, isNull);
     await pumpBody(t, OrderTicket(inst: row, run: (_, _) {}));
-    expect(find.textContaining('Shorting OSK'), findsOneWidget);
+    expect(find.textContaining('Short −'), findsOneWidget);
   });
 }

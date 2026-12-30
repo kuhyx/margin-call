@@ -41,16 +41,16 @@ export function useSim() {
         case 'RESULT': {
           const label = pending.current.get(m.requestId) ?? 'Command';
           pending.current.delete(m.requestId);
-          toast(m.ok, m.ok ? `${label}: ${m.message}` : `${label} failed: ${m.message}`);
+          toast(m.ok, m.ok ? `✓ ${label}` : `✗ ${label}: ${m.message}`);
           break;
         }
         case 'SAVE_DATA':
           try {
             writeSave(m.slot, m.data);
             setSavesVersion((v) => v + 1);
-            toast(true, `Saved to slot "${m.slot}"`);
+            toast(true, `Saved "${m.slot}"`);
           } catch (e) {
-            toast(false, `Save failed: ${e instanceof Error ? e.message : String(e)}`);
+            toast(false, `Failed "${m.slot}": ${e instanceof Error ? e.message : String(e)}`);
           }
           break;
         case 'ERROR':

@@ -50,7 +50,7 @@ class _PortfolioTabState extends State<PortfolioTab> {
         key: ValueKey('pos-${pos.id}'),
         onTap: () => widget.onSelect(pos.id),
         title: Text('${pos.symbol}  ${qty(pos.qty)}'),
-        subtitle: Text('avg ${px(pos.avgCost)} · last ${px(pos.price)}'),
+        subtitle: Text('avg ${px(pos.avgCost)} → ${px(pos.price)}'),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -112,15 +112,14 @@ class _PortfolioTabState extends State<PortfolioTab> {
                   ],
                 ),
                 KvRow(
-                  'Margin ratio',
+                  'Margin',
                   p.totalAssets > 0 ? pct(p.marginRatio, 1) : '—',
                 ),
                 if (p.status != 'ACTIVE') KvRow('Account', p.status),
               ],
             ),
             const SectionTitle('Positions'),
-            if (s.positions.isEmpty)
-              const Hint('No positions yet. Pick a market and place an order.'),
+            if (s.positions.isEmpty) const Hint('Empty'),
             Expanded(
               child: PagedList(
                 count: s.positions.length,
@@ -149,7 +148,7 @@ class _PortfolioTabState extends State<PortfolioTab> {
               },
             ),
             if (lender == null)
-              const Hint('No bank lends in this scenario.')
+              const Hint('Unavailable')
             else ...[
               // A bank's name needs the whole width of a phone.
               AppMenuField<String>(

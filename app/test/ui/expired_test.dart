@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:margin_call/engine/engine.dart';
 import 'package:margin_call/ui/tabs/markets_tab.dart';
 
+import 'package:margin_call/ui/widgets/order_ticket.dart';
 import 'helpers.dart';
 
 void main() {
@@ -16,7 +17,7 @@ void main() {
     expect(s.instruments.first.settledAt, isNull);
     await pumpBody(t, MarketsTab(s: s, run: Runs().call, onSelect: (_) {}));
     expect(find.text('CLK20 expired'), findsOneWidget);
-    expect(find.textContaining('Expired. Settled at'), findsOneWidget);
-    expect(find.text('Order ticket'), findsNothing);
+    expect(find.textContaining('Expired: '), findsOneWidget);
+    expect(find.byType(OrderTicket), findsNothing);
   });
 }

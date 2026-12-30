@@ -10,9 +10,9 @@ import 'package:margin_call/ui/widgets/common.dart';
 import 'package:material_ui/material_ui.dart';
 
 const jurisdictionLabels = <(String, String)>[
-  ('ONSHORE_HIGH_TAX', 'Onshore (high tax)'),
-  ('HOLDING_HAVEN', 'Holding haven'),
-  ('OFFSHORE_HAVEN', 'Offshore haven'),
+  ('ONSHORE_HIGH_TAX', 'Onshore'),
+  ('HOLDING_HAVEN', 'Holding'),
+  ('OFFSHORE_HAVEN', 'Offshore'),
 ];
 
 class CorporateTab extends StatefulWidget {
@@ -43,7 +43,7 @@ class _CorporateTabState extends State<CorporateTab> {
               [
                 if (c.status == 'ACTIVE') c.kind else c.status,
                 if (c.controlled) 'controlled',
-                if (c.stake > 0) 'your stake ${pct(c.stake, 1)}',
+                if (c.stake > 0) 'stake ${pct(c.stake, 1)}',
               ].join(' · '),
             ),
             trailing: Text(px(c.price)),
@@ -52,7 +52,7 @@ class _CorporateTabState extends State<CorporateTab> {
           key: const ValueKey('co-new'),
           selected: co == null,
           leading: const Icon(Icons.add_business_outlined),
-          title: const Text('New company'),
+          title: const Text('New'),
           onTap: () => setState(() => _focus = null),
         ),
         if (co != null)
@@ -115,15 +115,15 @@ class _CompanyActionsState extends State<CompanyActions> {
     return Panel(
       children: [
         Text(co.name, style: Theme.of(context).textTheme.titleMedium),
-        KvRow('Shares out', qty(co.shares)),
-        KvRow('Company cash', money(co.cash)),
-        KvRow('Dividend / qtr', px(co.dps)),
+        KvRow('Shares', qty(co.shares)),
+        KvRow('Cash', money(co.cash)),
+        KvRow('Dividend', '${px(co.dps)}/q'),
         if (!co.controlled && co.status == 'ACTIVE') ...[
-          const SectionTitle('Tender offer'),
+          const SectionTitle('Tender'),
           Gap(
             children: [
-              SizedNum(_tenderPx, 'Price / share'),
-              SizedNum(_tenderQty, 'Max shares', width: 140),
+              SizedNum(_tenderPx, 'Price'),
+              SizedNum(_tenderQty, 'Shares', width: 140),
               FilledButton(
                 onPressed: () => run(
                   TenderOfferCommand(
@@ -131,7 +131,7 @@ class _CompanyActionsState extends State<CompanyActions> {
                     price: _n(_tenderPx),
                     maxShares: _n(_tenderQty),
                   ),
-                  'Tender for ${co.ticker}',
+                  'Tender ${co.ticker}',
                 ),
                 child: const Text('Launch'),
               ),
@@ -155,11 +155,11 @@ class _CompanyActionsState extends State<CompanyActions> {
           if (action == 'dividend')
             Gap(
               children: [
-                SizedNum(_dps, 'Per share'),
+                SizedNum(_dps, r'$/share'),
                 OutlinedButton(
                   onPressed: () => run(
                     SetDividendCommand(companyId: co.id, dps: _n(_dps)),
-                    'Set dividend',
+                    'Dividend',
                   ),
                   child: const Text('Set'),
                 ),
@@ -170,9 +170,9 @@ class _CompanyActionsState extends State<CompanyActions> {
                       dps: _n(_dps),
                       special: true,
                     ),
-                    'Special dividend',
+                    'Special',
                   ),
-                  child: const Text('Pay special'),
+                  child: const Text('Special'),
                 ),
               ],
             ),
@@ -188,7 +188,7 @@ class _CompanyActionsState extends State<CompanyActions> {
                       form: 'BOND',
                       years: 5,
                     ),
-                    'Issue bond',
+                    'Bond',
                   ),
                   child: const Text('5y bond'),
                 ),
@@ -201,9 +201,9 @@ class _CompanyActionsState extends State<CompanyActions> {
                       years: 3,
                       kind: 'LBO',
                     ),
-                    'LBO loan',
+                    'LBO',
                   ),
-                  child: const Text('LBO loan'),
+                  child: const Text('LBO'),
                 ),
               ],
             ),
@@ -214,9 +214,9 @@ class _CompanyActionsState extends State<CompanyActions> {
                 OutlinedButton(
                   onPressed: () => run(
                     StripAssetsCommand(companyId: co.id, fraction: _n(_strip)),
-                    'Strip assets',
+                    'Strip',
                   ),
-                  child: const Text('Sell off'),
+                  child: const Text('Sell'),
                 ),
               ],
             ),
@@ -241,7 +241,7 @@ class _CompanyActionsState extends State<CompanyActions> {
                       shellCompanyId: co.id,
                       targetCompanyId: tgt,
                     ),
-                    'Leveraged merger',
+                    'Merger',
                   ),
                   child: const Text('Merge'),
                 ),
@@ -278,10 +278,6 @@ class _IncorporateState extends State<Incorporate> {
   @override
   Widget build(BuildContext context) => Panel(
     children: [
-      Text(
-        'Incorporate a company',
-        style: Theme.of(context).textTheme.titleMedium,
-      ),
       Gap(
         children: [
           SizedBox(
@@ -308,13 +304,16 @@ class _IncorporateState extends State<Incorporate> {
                 for (final (id, label) in jurisdictionLabels)
                   DropdownMenuItem(
                     value: id,
-                    child: Text(label, overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      '$label ${pct(jurisdictions[id]!.corporateRate, 0)}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
               ],
               onChanged: (v) => setState(() => _jur = v!),
             ),
           ),
-          SizedNum(_cap, 'Initial capital', width: 140),
+          SizedNum(_cap, 'Capital', width: 140),
           FilledButton(
             onPressed: () {
               final ticker = _ticker.text.trim().toUpperCase();

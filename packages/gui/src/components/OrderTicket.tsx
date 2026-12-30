@@ -4,11 +4,11 @@ import type { InstrumentRow } from '../snapshot';
 import { px } from '../format';
 
 type OType = 'MARKET' | 'LIMIT' | 'STOP_LOSS' | 'ICEBERG';
-const TYPES: { id: OType; label: string; help: string }[] = [
-  { id: 'MARKET', label: 'Market', help: 'Fill now against resting orders; any unfilled rest is cancelled.' },
-  { id: 'LIMIT', label: 'Limit', help: 'Rest in the book at your price or better.' },
-  { id: 'STOP_LOSS', label: 'Stop', help: 'Becomes a market order once the last trade crosses the stop.' },
-  { id: 'ICEBERG', label: 'Iceberg', help: 'A limit order that only shows part of its size.' },
+const TYPES: { id: OType; label: string; tip: string; demo: string }[] = [
+  { id: 'MARKET', label: 'Market', tip: 'Now', demo: 'done' },
+  { id: 'LIMIT', label: 'Limit', tip: 'Wait', demo: 'later' },
+  { id: 'STOP_LOSS', label: 'Stop', tip: 'Trigger', demo: 'timer' },
+  { id: 'ICEBERG', label: 'Iceberg', tip: 'Hidden', demo: 'hide' },
 ];
 
 interface Props {
@@ -52,31 +52,30 @@ export function OrderTicket({ inst, pickedPrice, run }: Props) {
     <div className="ticket">
       <div className="segmented">
         {TYPES.map((t) => (
-          <button key={t.id} aria-pressed={type === t.id} onClick={() => setType(t.id)} title={t.help}>
+          <button key={t.id} aria-pressed={type === t.id} onClick={() => setType(t.id)} data-tip={t.tip} data-demo={t.demo}>
             {t.label}
           </button>
         ))}
       </div>
-      <p className="tiny muted">{TYPES.find((t) => t.id === type)!.help}</p>
       <label className="field">
         Quantity
         <input type="number" min={1} value={qtyS} onChange={(e) => setQty(e.target.value)} />
       </label>
       {type !== 'MARKET' && (
         <label className="field">
-          {type === 'STOP_LOSS' ? 'Stop price' : 'Limit price'}
+          {type === 'STOP_LOSS' ? 'Stop' : 'Limit'}
           <input type="number" step="any" value={priceS} onChange={(e) => setPrice(e.target.value)} />
         </label>
       )}
       {type === 'ICEBERG' && (
         <label className="field">
-          Visible size
+          Visible
           <input type="number" min={1} value={showS} onChange={(e) => setShow(e.target.value)} />
         </label>
       )}
       <div className="row">
         <button className="btn-primary" disabled={!valid} onClick={() => submit('BUY')}>Buy</button>
-        <button disabled={!valid} onClick={() => submit('SELL')}>Sell / Short</button>
+        <button disabled={!valid} onClick={() => submit('SELL')}>{inst.held <= 0 ? 'Short' : 'Sell'}</button>
       </div>
     </div>
   );

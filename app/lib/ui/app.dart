@@ -46,11 +46,11 @@ class _HomeState extends State<Home> {
 
   void _load(String slot) {
     final data = widget.store.read(slot);
-    if (data == null) return _toast('Slot "$slot" is empty');
+    if (data == null) return _toast('Empty: "$slot"');
     try {
       _sim.loadSave(data);
     } on EngineError catch (e) {
-      return _toast('Cannot load "$slot": ${e.message}');
+      return _toast('Failed "$slot": ${e.message}');
     }
     setState(() => _inGame = true);
   }
@@ -62,7 +62,7 @@ class _HomeState extends State<Home> {
       store: widget.store,
       onSave: (slot) async {
         await widget.store.write(slot, _sim.save());
-        _toast('Saved to "$slot"');
+        _toast('Saved "$slot"');
       },
       onLoad: (slot) {
         Navigator.of(sheet).pop();

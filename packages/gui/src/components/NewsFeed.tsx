@@ -3,8 +3,8 @@ import type { Snapshot } from '../snapshot';
 export function NewsFeed({ s }: { s: Snapshot }) {
   return (
     <section className="card news">
-      <h3>News wire</h3>
-      {s.events.length === 0 && <p className="muted">Quiet so far.</p>}
+      <h3>News</h3>
+      {s.events.length === 0 && <p className="muted">Quiet</p>}
       <ul>
         {s.events.map((e) => (
           <li key={e.seq} className={`sev-${e.severity}`}>

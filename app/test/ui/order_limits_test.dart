@@ -32,27 +32,27 @@ const _row = InstrumentRow(
 
 void main() {
   test('reportResult words every outcome', () {
-    expect(reportResult('L', const CommandErr('no', 'X')), 'L failed: no');
-    expect(reportResult('L', const CommandOk(null)), 'L: done');
+    expect(reportResult('L', const CommandErr('no', 'X')), '✗ L: no');
+    expect(reportResult('L', const CommandOk(null)), '✓ L');
     expect(
       reportResult('L', CommandOk(_r('REJECTED', 0, why: 'broke'))),
-      'L rejected: broke',
+      '✗ L: broke',
     );
     expect(
       reportResult('L', CommandOk(_r('STOP_PENDING', 0))),
-      'L: stop armed',
+      'L: armed',
     );
     expect(
       reportResult('L', CommandOk(_r('FILLED', 5))),
-      'L: filled 5 @ 2.000',
+      'L: ✓ 5 @ 2.000',
     );
     expect(
       reportResult('L', CommandOk(_r('RESTING', 0, rest: 3))),
-      'L: nothing filled, 3 resting in the book',
+      'L: ✗ 0 · resting 3',
     );
     expect(
       reportResult('L', CommandOk(_r('CANCELLED', 0, why: 'thin'))),
-      'L: nothing filled (thin)',
+      'L: ✗ 0 (thin)',
     );
   });
 
@@ -78,12 +78,12 @@ void main() {
     await t.tap(find.text('Buy'));
     await t.pump();
     expect(runs.labels, ['BUY 50 X MARKET']);
-    expect(find.textContaining('at most 50'), findsOneWidget);
+    expect(find.textContaining('Capped: 50'), findsOneWidget);
     // Selling: maxSell is 0 here.
     await typeInto(t, 'Quantity', '5');
-    await t.tap(find.text('Sell / Short'));
+    await t.tap(find.text('Short'));
     await t.pump();
-    expect(find.textContaining('cannot sell any'), findsOneWidget);
+    expect(find.textContaining('Max: 0'), findsOneWidget);
   });
 
   testWidgets('a market order is capped by the book; an empty side says so', (
@@ -109,9 +109,9 @@ void main() {
     await t.tap(find.text('Buy'));
     await t.pump();
     expect(runs.labels, ['BUY 30 X MARKET']);
-    await t.tap(find.text('Sell / Short'));
+    await t.tap(find.text('Short'));
     await t.pump();
-    expect(find.textContaining('Nobody is bidding for X'), findsOneWidget);
+    expect(find.textContaining('Buyers: 0'), findsOneWidget);
     // A limit order may rest in the book: only the risk cap applies.
     await t.tap(find.text('Limit'));
     await t.pump();

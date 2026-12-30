@@ -234,7 +234,7 @@ class _PagedListState extends State<PagedList> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   IconButton(
-                    tooltip: 'Previous page',
+                    tooltip: 'Previous',
                     onPressed: page > 0
                         ? () => setState(() => _page = page - 1)
                         : null,
@@ -242,7 +242,7 @@ class _PagedListState extends State<PagedList> {
                   ),
                   Text('${from + 1}–$to of $n'),
                   IconButton(
-                    tooltip: 'Next page',
+                    tooltip: 'Next',
                     onPressed: page < pages - 1
                         ? () => setState(() => _page = page + 1)
                         : null,

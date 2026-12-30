@@ -29,7 +29,7 @@ export function App() {
 
   const load = (slot: string) => {
     const data = readSave(slot);
-    if (!data) return sim.toast(false, `Slot "${slot}" is empty`);
+    if (!data) return sim.toast(false, `Empty: "${slot}"`);
     sim.send({ type: 'LOAD', data });
     setInGame(true);
     setSaving(false);
@@ -82,7 +82,7 @@ export function App() {
           </main>
           {s.tick >= s.maxTicks && (
             <div className="banner is-info ending">
-              Scenario over. {s.objectives.filter((o) => o.reached).length} of {s.objectives.length} crisis milestones hit.
+              🏁 Over: ✓ {s.objectives.filter((o) => o.reached).length}/{s.objectives.length}
             </div>
           )}
         </div>

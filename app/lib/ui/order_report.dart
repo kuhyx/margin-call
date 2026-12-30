@@ -7,19 +7,19 @@ import 'package:margin_call/ui/format.dart';
 
 /// The snack-bar text for [label]'s result [r].
 String reportResult(String label, CommandResult r) => switch (r) {
-  CommandErr(:final error) => '$label failed: $error',
+  CommandErr(:final error) => '✗ $label: $error',
   CommandOk(:final value) when value is OrderResult => _order(label, value),
-  CommandOk() => '$label: done',
+  CommandOk() => '✓ $label',
 };
 
 String _order(String label, OrderResult o) {
-  if (o.status == 'REJECTED') return '$label rejected: ${o.reason}';
-  if (o.status == 'STOP_PENDING') return '$label: stop armed';
+  if (o.status == 'REJECTED') return '✗ $label: ${o.reason}';
+  if (o.status == 'STOP_PENDING') return '$label: armed';
   final filled = o.filledQty > 1e-9
-      ? 'filled ${qty(o.filledQty)} @ ${px(o.avgPrice ?? 0)}'
-      : 'nothing filled';
+      ? '✓ ${qty(o.filledQty)} @ ${px(o.avgPrice ?? 0)}'
+      : '✗ 0';
   final resting = o.status == 'RESTING'
-      ? ', ${qty(o.remainingQty)} resting in the book'
+      ? ' · resting ${qty(o.remainingQty)}'
       : '';
   final why = o.reason == null ? '' : ' (${o.reason})';
   return '$label: $filled$resting$why';

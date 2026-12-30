@@ -5,6 +5,8 @@ import 'package:margin_call/ui/app.dart';
 import 'package:margin_call/ui/controller.dart';
 import 'package:margin_call/ui/saves.dart';
 import 'package:margin_call/ui/screens/game_screen.dart';
+import 'package:margin_call/ui/tabs/corporate_tab.dart';
+import 'package:margin_call/ui/widgets/order_ticket.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,7 +34,7 @@ void main() {
   testWidgets('picker lists scenarios; pick one; back to menu', (t) async {
     await startApp(t, await store());
     expect(find.text('Margin Call'), findsOneWidget);
-    expect(find.text('Continue a saved game'), findsNothing);
+    expect(find.text('Continue'), findsNothing);
     for (final s in scenarios) {
       expect(find.text(s.name), findsOneWidget);
     }
@@ -53,15 +55,15 @@ void main() {
     await startApp(t, await store());
     await openGame(t, 'crash-1929');
     for (final (label, expected) in [
-      ('Portfolio', 'Positions'),
-      ('Corporate', 'Incorporate a company'),
-      ('Options', 'No options dealer in this scenario.'),
-      ('Macro', 'News wire'),
-      ('Markets', 'Order ticket'),
+      ('Portfolio', find.text('Positions')),
+      ('Corporate', find.byType(Incorporate)),
+      ('Options', find.text('Unavailable')),
+      ('Macro', find.text('News')),
+      ('Markets', find.byType(OrderTicket)),
     ]) {
       await t.tap(find.text(label).last);
       await t.pumpAndSettle();
-      expect(find.text(expected), findsOneWidget, reason: label);
+      expect(expected, findsOneWidget, reason: label);
     }
     await t.tap(find.text('+1h'));
     await t.pump();
@@ -84,7 +86,7 @@ void main() {
     // BUS has no sellers: the ticket says so instead of sending.
     await t.tap(find.text('Buy').first);
     await t.pump();
-    expect(find.textContaining('Nobody is selling BUS'), findsOneWidget);
+    expect(find.textContaining('Sellers: 0'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('watch-EQ:RCA')));
     await t.pumpAndSettle();
     await t.tap(find.text('Buy').first);
@@ -92,10 +94,10 @@ void main() {
     expect(find.textContaining('MARKET: '), findsOneWidget);
     await t.tap(find.text('Corporate').last);
     await t.pumpAndSettle();
-    await typeInto(t, 'Initial capital', '1e15');
+    await typeInto(t, 'Capital', '1e15');
     await t.tap(find.text('Incorporate'));
     await t.pumpAndSettle();
-    expect(find.textContaining('Incorporate RAID failed:'), findsOneWidget);
+    expect(find.textContaining('✗ Incorporate RAID:'), findsOneWidget);
     // Picking another market from the watch list.
     await t.tap(find.text('Markets').last);
     await t.pumpAndSettle();
@@ -116,22 +118,22 @@ void main() {
     await openGame(t, 'negative-oil-2020');
     await t.tap(find.text('+1d'));
     await t.pump();
-    await t.tap(find.byTooltip('Save / Load'));
+    await t.tap(find.byTooltip('Saves'));
     await t.pumpAndSettle();
-    expect(find.text('No saves yet.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('slot-mine')), findsNothing);
     await t.enterText(find.byKey(const ValueKey('slot-name')), '  ');
     await t.pump();
-    expect(pressedOf(t, 'Save here'), isNull);
+    expect(pressedOf(t, 'Save'), isNull);
     await t.enterText(find.byKey(const ValueKey('slot-name')), 'mine');
     await t.pump();
-    await t.tap(find.text('Save here'));
+    await t.tap(find.text('Save'));
     await t.pumpAndSettle();
-    expect(find.text('Saved to "mine"'), findsOneWidget);
+    expect(find.text('Saved "mine"'), findsOneWidget);
     expect(find.byKey(const ValueKey('slot-mine')), findsOneWidget);
     expect(find.textContaining('2026-12-19 20:31:00 · '), findsOneWidget);
     await t.enterText(find.byKey(const ValueKey('slot-name')), 'b');
     await t.pump();
-    await t.tap(find.text('Save here'));
+    await t.tap(find.text('Save'));
     await t.pumpAndSettle();
     await t.tap(find.text('Overwrite…').first);
     await t.pump();
@@ -142,11 +144,11 @@ void main() {
     await t.tap(find.text('Load'));
     await t.pumpAndSettle();
     expect(find.byType(GameScreen), findsOneWidget);
-    expect(find.text('Save / Load'), findsNothing);
+    expect(find.text('Saves'), findsNothing);
     // Back to the picker: the save is listed and continues.
     await t.tap(find.byTooltip('Menu'));
     await t.pumpAndSettle();
-    expect(find.text('Continue a saved game'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
     expect(find.text('2026-12-19 20:31'), findsOneWidget);
     await t.tap(find.byKey(ValueKey('continue-$kept')));
     await t.pumpAndSettle();
@@ -162,11 +164,11 @@ void main() {
     await startApp(t, s);
     await t.tap(find.byKey(const ValueKey('continue-bad')));
     await t.pump();
-    expect(find.textContaining('Cannot load "bad"'), findsOneWidget);
+    expect(find.textContaining('Failed "bad"'), findsOneWidget);
     await s.remove('gone'); // deleted elsewhere after the list was drawn
     await t.tap(find.byKey(const ValueKey('continue-gone')));
     await t.pump();
-    expect(find.text('Slot "gone" is empty'), findsOneWidget);
+    expect(find.text('Empty: "gone"'), findsOneWidget);
   });
 
   testWidgets('end of scenario: banner, controls off, menu', (t) async {
@@ -185,7 +187,7 @@ void main() {
         home: GameScreen(sim: sim, onSaves: () {}, onExit: () => exits++),
       ),
     );
-    expect(find.textContaining('Scenario over.'), findsOneWidget);
+    expect(find.textContaining('Over: ✓ '), findsOneWidget);
     expect(find.text('LIQUIDATING'), findsOneWidget);
     expect(
       t.widget<IconButton>(find.byKey(const ValueKey('play'))).onPressed,
@@ -198,7 +200,8 @@ void main() {
       ..loadScenario('free-US')
       ..advance(sim.world!.durationTicks);
     await t.pump();
-    expect(find.textContaining('Game over. Net worth'), findsOneWidget);
+    expect(find.textContaining('Over: ✓ '), findsNothing);
+    expect(find.textContaining('Over: '), findsOneWidget);
     sim.dispose();
   });
 }

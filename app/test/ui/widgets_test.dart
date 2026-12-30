@@ -1,5 +1,6 @@
 import 'dart:ui' show PictureRecorder;
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:margin_call/engine/engine.dart';
 import 'package:margin_call/ui/snapshot.dart';
@@ -64,7 +65,7 @@ void main() {
   group('DepthLadder', () {
     testWidgets('null depth', (t) async {
       await pumpBody(t, DepthLadder(depth: null, onPrice: (_) {}));
-      expect(find.text('No order book.'), findsOneWidget);
+      expect(find.text('Empty'), findsOneWidget);
     });
 
     testWidgets('two-sided book; taps report the level price', (t) async {
@@ -84,7 +85,7 @@ void main() {
           onPrice: picked.add,
         ),
       );
-      expect(find.text('Spread 0.2000 · Last 10.000'), findsOneWidget);
+      expect(find.text('↔ 0.2000 · Last 10.000'), findsOneWidget);
       expect(find.text('200'), findsOneWidget);
       await t.tap(find.byKey(const ValueKey('ask-10.1')));
       await t.tap(find.byKey(const ValueKey('bid-9.8')));
@@ -107,14 +108,14 @@ void main() {
           onPrice: (_) {},
         ),
       );
-      expect(find.text('One-sided book · Last —'), findsOneWidget);
+      expect(find.text('↔ — · Last —'), findsOneWidget);
     });
   });
 
   group('PriceChart', () {
     testWidgets('fewer than two candles waits', (t) async {
       await pumpBody(t, PriceChart(candles: [candle(0, 1)]));
-      expect(find.text('Waiting for trades…'), findsOneWidget);
+      expect(find.text('Waiting…'), findsOneWidget);
     });
 
     testWidgets('up and down series paint', (t) async {
@@ -161,9 +162,14 @@ void main() {
 
     testWidgets('market buy and sell', (t) async {
       final runs = await ticket(t);
-      expect(find.text(orderTypes.first.$3), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is AppTip && w.word == orderTypes.first.$3,
+        ),
+        findsOneWidget,
+      );
       await t.tap(find.text('Buy'));
-      await t.tap(find.text('Sell / Short'));
+      await t.tap(find.text('Short'));
       expect(runs.labels, ['BUY 100 X MARKET', 'SELL 100 X MARKET']);
       final o = (runs.commands.first as OrderCommand).order;
       expect(o, isA<MarketOrderLoose>());
@@ -181,20 +187,20 @@ void main() {
       final runs = await ticket(t);
       await t.tap(find.text('Limit'));
       await t.pump();
-      expect(find.widgetWithText(TextField, 'Limit price'), findsOneWidget);
-      await typeInto(t, 'Limit price', '');
+      expect(find.widgetWithText(TextField, 'Limit'), findsOneWidget);
+      await typeInto(t, 'Limit', '');
       expect(pressedOf(t, 'Buy'), isNull);
-      await typeInto(t, 'Limit price', '11');
+      await typeInto(t, 'Limit', '11');
       await t.tap(find.text('Buy'));
       await t.tap(find.text('Stop'));
       await t.pump();
-      await typeInto(t, 'Stop price', '9');
-      await t.tap(find.text('Sell / Short'));
+      await typeInto(t, 'Stop', '9');
+      await t.tap(find.text('Short'));
       await t.tap(find.text('Iceberg'));
       await t.pump();
-      await typeInto(t, 'Visible size', '0');
+      await typeInto(t, 'Visible', '0');
       expect(pressedOf(t, 'Buy'), isNull);
-      await typeInto(t, 'Visible size', '10');
+      await typeInto(t, 'Visible', '10');
       await t.tap(find.text('Buy'));
       final orders = [for (final c in runs.commands) (c as OrderCommand).order];
       expect((orders[0] as LimitOrderLoose).price, 11);
@@ -211,13 +217,13 @@ void main() {
           OrderTicket(inst: inst, run: runs.call, pickedPrice: picked);
       await pumpBody(t, build(row, null));
       await t.pumpWidget(MaterialApp(home: Scaffold(body: build(row, 12.25))));
-      expect(find.widgetWithText(TextField, 'Limit price'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Limit'), findsOneWidget);
       expect(find.text('12.25'), findsOneWidget);
       // Same pick again: no change. Stop stays stop on a new pick.
       await t.tap(find.text('Stop'));
       await t.pumpWidget(MaterialApp(home: Scaffold(body: build(row, 12.25))));
       await t.pumpWidget(MaterialApp(home: Scaffold(body: build(row, 13))));
-      expect(find.widgetWithText(TextField, 'Stop price'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Stop'), findsOneWidget);
       expect(find.text('13'), findsOneWidget);
       // A different instrument resets the price to its mark.
       const other = InstrumentRow(

@@ -61,7 +61,7 @@ class _GameScreenState extends State<GameScreen> {
           title: Text(s.scenarioName, overflow: TextOverflow.ellipsis),
           actions: [
             IconButton(
-              tooltip: 'Save / Load',
+              tooltip: 'Saves',
               onPressed: widget.onSaves,
               icon: const Icon(Icons.save_outlined),
             ),
@@ -81,10 +81,11 @@ class _GameScreenState extends State<GameScreen> {
             if (s.done)
               AppBanner(
                 s.objectives.isEmpty
-                    ? 'Game over. Net worth ${money(s.player.equity)}.'
-                    : 'Scenario over. '
-                          '${s.objectives.where((o) => o.reached).length} of '
-                          '${s.objectives.length} crisis milestones hit.',
+                    ? 'Over: ${money(s.player.equity)}'
+                    : 'Over: ✓ '
+                          '${s.objectives.where((o) => o.reached).length}/'
+                          '${s.objectives.length}',
+                icon: Icons.flag,
                 action: TextButton(
                   onPressed: widget.onExit,
                   child: const Text('Menu'),

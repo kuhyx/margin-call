@@ -28,9 +28,8 @@ class PickerScreen extends StatelessWidget {
         child: ScrollColumn(
           children: [
             Text('Margin Call', style: t.headlineMedium),
-            const Hint('Pick a crisis. Trade through it, or cause it.'),
             if (saves.isNotEmpty) ...[
-              const SectionTitle('Continue a saved game'),
+              const SectionTitle('Continue'),
               PagedList(
                 count: saves.length,
                 rowHeight: 64,
@@ -76,8 +75,7 @@ class PickerScreen extends StatelessWidget {
                   ],
                 ),
               ),
-            const SectionTitle('Free play'),
-            const Hint('No crisis scripted: pick a country and trade.'),
+            const SectionTitle('Sandbox'),
             Gap(
               children: [
                 for (final c in freeCountries)

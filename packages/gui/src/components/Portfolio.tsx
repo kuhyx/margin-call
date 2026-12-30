@@ -12,13 +12,13 @@ export function Portfolio({ s, run, onSelect }: { s: Snapshot; run(c: Command, l
     <section className="card">
       <h3>Portfolio</h3>
       <div className="kv">
-        <span>Total assets</span><span>{money(p.totalAssets)}</span>
-        <span>Total debt</span><span>{money(p.totalDebt)}</span>
+        <span>Assets</span><span>{money(p.totalAssets)}</span>
+        <span>Debt</span><span>{money(p.totalDebt)}</span>
         <span>Equity</span><span className={signClass(p.equity)}>{money(p.equity)}</span>
-        <span>Margin ratio</span><span>{p.totalAssets > 0 ? pct(p.marginRatio, 1) : '—'}</span>
+        <span>Margin</span><span>{p.totalAssets > 0 ? pct(p.marginRatio, 1) : '—'}</span>
       </div>
       {s.positions.length === 0 ? (
-        <p className="muted">No positions yet. Pick a market and place an order.</p>
+        <p className="muted">Empty</p>
       ) : (
         <table className="grid">
           <thead>
@@ -64,7 +64,7 @@ export function Portfolio({ s, run, onSelect }: { s: Snapshot; run(c: Command, l
           <button disabled={!(Number(amount) > 0)} onClick={() => run({ type: 'BORROW', lenderAccountId: lenderId, principal: Number(amount) }, 'Borrow')}>Borrow</button>
         </div>
       ) : (
-        <p className="tiny muted">No bank lends in this scenario.</p>
+        <p className="tiny muted">Unavailable</p>
       )}
     </section>
   );

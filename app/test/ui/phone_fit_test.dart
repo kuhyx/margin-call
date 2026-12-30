@@ -56,17 +56,17 @@ void main() {
       }
       await t.tap(find.text('Markets').last);
       await t.pumpAndSettle();
-      await t.tap(find.text('Order book'));
+      await t.tap(find.text('Book'));
       await t.pumpAndSettle();
       noOverflow(t, '$id book');
       await t.tap(find.text('Macro').last);
       await t.pumpAndSettle();
-      for (final view in ['Economy', 'News wire', 'Goals']) {
+      for (final view in ['Economy', 'News', 'Goals']) {
         await t.tap(find.text(view));
         await t.pumpAndSettle();
         noOverflow(t, '$id $view');
       }
-      await t.tap(find.byTooltip('Save / Load'));
+      await t.tap(find.byTooltip('Saves'));
       await t.pumpAndSettle();
       expect(t.takeException(), isNull, reason: '$id saves');
       await t.tapAt(const Offset(200, 40));

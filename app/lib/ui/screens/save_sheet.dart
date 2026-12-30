@@ -44,7 +44,7 @@ class _SaveSheetState extends State<SaveSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Save / Load', style: Theme.of(context).textTheme.titleLarge),
+            Text('Saves', style: Theme.of(context).textTheme.titleLarge),
             Gap(
               children: [
                 SizedBox(
@@ -53,7 +53,7 @@ class _SaveSheetState extends State<SaveSheet> {
                     key: const ValueKey('slot-name'),
                     controller: _slot,
                     onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(labelText: 'Slot name'),
+                    decoration: const InputDecoration(labelText: 'Slot'),
                   ),
                 ),
                 FilledButton(
@@ -63,11 +63,10 @@ class _SaveSheetState extends State<SaveSheet> {
                           await widget.onSave(slot);
                           setState(() {});
                         },
-                  child: const Text('Save here'),
+                  child: const Text('Save'),
                 ),
               ],
             ),
-            if (saves.isEmpty) const Hint('No saves yet.'),
             PagedList(
               count: saves.length,
               rowHeight: 64,

@@ -26,22 +26,22 @@ export function TopBar({ s, running, tps, onPlay, onPause, onStep, onSpeed, onSa
   const done = s.tick >= s.maxTicks;
   return (
     <div className="top-bar topbar">
-      <div className="brand" title={s.scenarioName}>
+      <div className="brand">
         <strong>Margin Call</strong>
         <span className="muted">{s.scenarioName}</span>
       </div>
       <div className="clock">
         <div className="date">{s.date}</div>
-        <progress value={progress} max={1} title={`Tick ${s.tick} of ${s.maxTicks}`} />
+        <progress value={progress} max={1} title={`${s.tick}/${s.maxTicks}`} />
       </div>
       <div className="controls">
         {running ? (
-          <button className="btn-primary" onClick={onPause} title="Pause">❚❚ Pause</button>
+          <button className="btn-primary" onClick={onPause}>❚❚ Pause</button>
         ) : (
-          <button className="btn-primary" onClick={onPlay} disabled={done} title="Play">▶ Play</button>
+          <button className="btn-primary" onClick={onPlay} disabled={done}>▶ Play</button>
         )}
-        <button onClick={() => onStep(1)} disabled={running || done} title="Advance one hour">+1h</button>
-        <button onClick={() => onStep(8)} disabled={running || done} title="Advance one day">+1d</button>
+        <button onClick={() => onStep(1)} disabled={running || done} data-tip="Advance" data-demo="timer">+1h</button>
+        <button onClick={() => onStep(8)} disabled={running || done} data-tip="Advance" data-demo="timer">+1d</button>
         <div className="segmented">
           {SPEEDS.map((sp) => (
             <button key={sp.tps} aria-pressed={tps === sp.tps} onClick={() => onSpeed(sp.tps)}>
@@ -52,19 +52,19 @@ export function TopBar({ s, running, tps, onPlay, onPause, onStep, onSpeed, onSa
       </div>
       <div className="stats">
         <Stat label="Cash" value={money(p.cash)} cls={signClass(p.cash)} />
-        <Stat label="Net worth" value={money(p.equity)} cls={signClass(p.equity)} />
+        <Stat label="Net" value={money(p.equity)} cls={signClass(p.equity)} />
         <Stat label="Margin" value={p.totalAssets > 0 ? pct(p.marginRatio, 1) : '—'} cls={p.marginRatio < 0.3 && p.totalDebt > 0 ? 'down' : ''} />
         {p.status !== 'ACTIVE' && <span className="pill is-danger">{p.status}</span>}
       </div>
       <div className="objectives">
         {s.objectives.map((o) => (
-          <span key={o.id} className={o.reached ? 'pill is-danger' : 'pill'} title={o.description}>
+          <span key={o.id} className={o.reached ? 'pill is-danger' : 'pill'}>
             {o.reached ? '✔' : '○'} {o.description}
           </span>
         ))}
       </div>
       <div className="controls">
-        <button onClick={onSaves}>Save / Load</button>
+        <button onClick={onSaves}>💾 Saves</button>
         <button className="btn-quiet" onClick={onExit}>Menu</button>
       </div>
     </div>
