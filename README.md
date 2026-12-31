@@ -1,5 +1,8 @@
 # Margin Call lets you wage war on Wall Street
 
+**kuhy retired this app on 31 December 2026.**
+This repo is read-only now, and the code stays as it was.
+
 You play one shark in a world of banks, funds, and states.
 The game blends two old games: `Wall Street Raider` and `Capitalism Lab`.
 Trades on a real LOB set each price.
